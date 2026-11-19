@@ -1,3 +1,4 @@
+import { useStage } from "@/components/Stage";
 import { useEffect, useRef, useState } from "react";
 import Strings from "@/components/Strings";
 import { asset } from "@/lib/asset";
@@ -50,6 +51,8 @@ export default function Notebook({ onClose }: { onClose: () => void }) {
 	const pen = useRef<Pen | null>(null);
 	const [pages, setPages] = useState<Pages>(blank);
 	const [spread, setSpread] = useState(0);
+	const { owned } = useStage();
+	const colors = owned.includes("pens") ? COLORS : COLORS.slice(0, 1);
 	const [color, setColor] = useState(COLORS[0].value);
 	const portrait = usePortrait();
 	const [dirty, setDirty] = useState(false);
@@ -153,7 +156,7 @@ export default function Notebook({ onClose }: { onClose: () => void }) {
 					place="h-[200svh] bottom-[3svh]"
 					className="portrait:hidden"
 				/>
-				{COLORS.map((c) => (
+				{colors.map((c) => (
 					<button
 						key={c.value}
 						onClick={() => setColor(c.value)}

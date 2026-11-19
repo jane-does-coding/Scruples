@@ -9,7 +9,7 @@ import { useStage } from "@/components/Stage";
 import type { ItemId } from "@/lib/shop";
 import { asset } from "@/lib/asset";
 import Zhenya from "@/components/Zhenya";
-import Bird from "@/components/Bird";
+import Bird, { type BirdPhase } from "@/components/Bird";
 import { findSecret } from "@/lib/secrets";
 
 type PageProps = {
@@ -42,7 +42,7 @@ export default function Page3({
 
 	const [entered, setEntered] = useState(false);
 	const [opened, setOpened] = useState(false);
-	const { buy, owned, give } = useStage();
+	const { buy, owned } = useStage();
 	const [tooPoor, setTooPoor] = useState<ItemId | null>(null);
 	const tooPoorTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 	useEffect(() => () => clearTimeout(tooPoorTimer.current), []);
@@ -67,6 +67,19 @@ export default function Page3({
 				? "Not enough money!"
 				: text;
 
+	const [birdTalk, setBirdTalk] = useState(false);
+	const [birdBye, setBirdBye] = useState(false);
+	const birdPhase: BirdPhase =
+		entered || birdBye
+			? "gone"
+			: birdTalk
+				? "talking"
+				: step >= 2
+					? "perched"
+					: step >= 1
+						? "flying"
+						: "hidden";
+	const shopAway = entered || birdTalk;
 	const [item, setItem] = useState(0);
 	const ITEM_COUNT = 5;
 	const enter = () => {
@@ -184,7 +197,7 @@ export default function Page3({
 					...drop(step >= 2),
 					transitionDelay: leaving ? "900ms" : "0ms",
 					transform:
-						step >= 2 && !entered ? "translateY(0)" : "translateY(-60svh)",
+						step >= 2 && !shopAway ? "translateY(0)" : "translateY(-60svh)",
 				}}
 			>
 				<Strings />
@@ -200,7 +213,7 @@ export default function Page3({
 					...drop(step >= 1, 900, DOLL_DROP),
 					transitionDelay: leaving ? "400ms" : "0ms",
 					transform:
-						step >= 1 && !entered ? "translateY(0)" : "translateY(100svh)",
+						step >= 1 && !shopAway ? "translateY(0)" : "translateY(100svh)",
 				}}
 			>
 				<img
@@ -208,14 +221,6 @@ export default function Page3({
 					className="h-[70svh] portrait:h-[42svh] max-w-none z-5 relative"
 					alt="Souvenir shop"
 					data-hit
-				/>
-				<Bird
-					flying={step >= 2}
-					onClick={() => {
-						sound.click();
-						findSecret("bird");
-						give("bird-secret");
-					}}
 				/>
 				<img
 					src={asset("/imgs/stage/popsicle.webp")}
@@ -230,6 +235,22 @@ export default function Page3({
 					data-hit
 				/>
 			</button>
+
+			<div className="absolute bottom-[5svh] left-[-3vw] portrait:left-[2vw] h-[70svh] portrait:h-[42svh] aspect-[1469/1356] z-6 pointer-events-none">
+				<Bird
+					phase={birdPhase}
+					onPerchClick={() => {
+						sound.click();
+						findSecret("bird");
+						setBirdTalk(true);
+					}}
+					onBye={() => {
+						sound.click();
+						setBirdBye(true);
+						setBirdTalk(false);
+					}}
+				/>
+			</div>
 
 			<div
 				className="absolute bottom-[5svh] left-[4vw] portrait:left-[8vw] test-shadow-darker"

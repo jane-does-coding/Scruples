@@ -50,7 +50,7 @@ const hang = (
 const LABEL =
 	"text-[3svh] portrait:text-[2svh] max-w-[70%] mx-auto text-center scribbler absolute portrait:max-w-[50vw] bg-white border-black px-[2vw] portrait:px-[3vw] py-[1svh] portrait:py-[0.7svh] drop-shadow-md drop-shadow-black/40 test-shadow";
 
-const SIGN_UP = `${LABEL} border-[0.3svh] border-dashed top-[39svh] right-[13vw] portrait:right-[14vw] portrait:top-[21.5svh]`;
+const SIGN_UP = `${LABEL} border-[0.3svh] border-dashed top-[39svh] right-[13vw] portrait:right-[25vw] portrait:top-[18.4svh] portrait:!max-w-[36vw] portrait:!text-[1.6svh] portrait:!px-[2vw]`;
 
 const QUESTIONS = [
 	{
@@ -215,7 +215,7 @@ export default function Page7({ nextPage, curtainsOpen }: PageProps) {
 	return (
 		<div className="h-full flex flex-col items-center justify-center relative">
 			<div
-				className="absolute top-[10svh] right-[0vw] portrait:top-[1svh] portrait:right-[3vw] z-5 test-shadow-darker"
+				className="absolute top-[10svh] right-[0vw] portrait:top-[1svh] portrait:right-[3vw] z-20 pointer-events-none test-shadow-darker"
 				style={hang(step >= 1, framed, "bottom", {
 					ms: 900,
 					easing: DOLL_DROP,
@@ -249,14 +249,14 @@ export default function Page7({ nextPage, curtainsOpen }: PageProps) {
 			</div>
 
 			<h1
-				className={`${LABEL} border-[0.2svh] top-[20svh] right-[11vw] portrait:right-[9vw] portrait:top-[7svh]`}
+				className={`${LABEL} border-[0.2svh] top-[20svh] right-[11vw] portrait:right-[19vw] portrait:top-[4.8svh] portrait:!max-w-[36vw] portrait:!text-[1.6svh] portrait:!px-[2vw]`}
 				style={word(0, 4)}
 			>
 				<Strings />
 				Annual Art Competition
 			</h1>
 			<p
-				className={`${LABEL} border-[0.2svh] top-[28svh] right-[11vw] portrait:right-[10vw] portrait:top-[13svh]`}
+				className={`${LABEL} border-[0.2svh] top-[28svh] right-[11vw] portrait:right-[19vw] portrait:top-[11.4svh] portrait:!max-w-[36vw] portrait:!text-[1.6svh] portrait:!px-[2vw]`}
 				style={word(1, 3)}
 			>
 				<Strings />

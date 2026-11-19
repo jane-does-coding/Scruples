@@ -434,7 +434,7 @@ export default function Page2({
 					<button
 						onClick={putBack}
 						tabIndex={open ? undefined : -1}
-						className={`${CARD} pointer-events-auto border-dashed border-[0.3svh] cursor-pointer self-start text-[2.4svh] portrait:text-[1.9svh] portrait:col-span-2 portrait:justify-self-end`}
+						className={`${CARD.replace("border-[0.2svh]", "")} pointer-events-auto border-dashed border-[0.3svh] cursor-pointer self-start text-[2.4svh] portrait:text-[1.9svh] portrait:col-span-2 portrait:justify-self-end`}
 						style={card(3, 4)}
 					>
 						<CardStrings />

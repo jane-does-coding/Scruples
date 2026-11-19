@@ -54,14 +54,12 @@ export default function Page4({ nextPage, curtainsOpen }: PageProps) {
 	const [step, setStep] = useState(0);
 	const portrait = usePortrait();
 	const dollSrc = useBlinkingDoll();
-	const { owned, give, say } = useStage();
+	const { owned, say, goTo } = useStage();
 	const unlock = () => {
 		sound.click();
-		if (owned.includes("secret")) say("It's already unlocked");
-		else if (owned.includes("key")) {
-			findSecret("keyhole");
-			give("secret");
-		} else say("You need a key");
+		if (!owned.includes("key")) return say("You need a key");
+		findSecret("keyhole");
+		goTo("/behind-the-keyhole");
 	};
 
 	const [wowed, setWowed] = useState(false);
@@ -162,7 +160,7 @@ export default function Page4({ nextPage, curtainsOpen }: PageProps) {
 			<button
 				onClick={unlock}
 				aria-label="A little keyhole"
-				className="fixed bottom-[5vh] right-[10%] w-[5vw] opacity-40 cursor-pointer"
+				className="fixed bottom-[4vh] left-[52%] w-[4vw] opacity-100 cursor-pointer drop-shadow-sm drop-shadow-neutral-800/60"
 			>
 				<img src={asset("/key-opening.png")} className="w-full" alt="" />
 			</button>

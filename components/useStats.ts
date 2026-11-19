@@ -10,7 +10,17 @@ import { SECRETS, loadSecrets } from "@/lib/secrets";
 const COLLECTIBLE = Object.keys(ITEMS).filter((item) => item !== "hats");
 const PAGE_COUNT = STORY_PAGES.length;
 
-export type Stat = [value: string, label: string];
+export type StatKey =
+	| "items"
+	| "money"
+	| "hats"
+	| "drawings"
+	| "pages"
+	| "competition"
+	| "time"
+	| "secrets"
+	| "gallery";
+export type Stat = [value: string, label: string, key: StatKey];
 
 export default function useStats(shown: boolean) {
 	const { owned, money, reached } = useStage();
@@ -31,23 +41,27 @@ export default function useStats(shown: boolean) {
 		{
 			title: "Your stats",
 			lines: [
-				[`${collected}/${COLLECTIBLE.length}`, "items collected"],
-				[`$${money}`, "total money"],
-				[`${hats}/${Object.keys(HATS).length}`, "hats unlocked"],
-				[`${made}`, made === 1 ? "drawing made" : "drawings made"],
+				[`${collected}/${COLLECTIBLE.length}`, "items collected", "items"],
+				[`$${money}`, "total money", "money"],
+				[`${hats}/${Object.keys(HATS).length}`, "hats unlocked", "hats"],
+				[`${made}`, made === 1 ? "drawing made" : "drawings made", "drawings"],
 			],
 		},
 		{
 			title: "Your stats",
 			lines: [
-				[`${Math.min(reached, PAGE_COUNT)}/${PAGE_COUNT}`, "pages visited"],
+				[
+					`${Math.min(reached, PAGE_COUNT)}/${PAGE_COUNT}`,
+					"pages visited",
+					"pages",
+				],
 				entry === "magic"
-					? ["1st", "in the competition"]
+					? ["1st", "in the competition", "competition"]
 					: entry === "yours"
-						? ["1", "honorable mention"]
-						: ["0", "paintings entered"],
-				[formatPlaytime(seconds), "spent at the theatre"],
-				[`${secrets}/${SECRETS.length}`, "secrets found"],
+						? ["1", "honorable mention", "competition"]
+						: ["0", "paintings entered", "competition"],
+				[formatPlaytime(seconds), "spent at the theatre", "time"],
+				[`${secrets}/${SECRETS.length}`, "secrets found", "secrets"],
 			],
 		},
 	];

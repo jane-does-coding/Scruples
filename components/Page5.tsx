@@ -658,7 +658,7 @@ export default function Page5({ nextPage, curtainsOpen }: PageProps) {
 			</button>
 
 			<p
-				className="absolute top-[4svh] portrait:top-[22svh] left-[50%] translate-x-[-50%] w-max max-w-[26vw] portrait:max-w-[80vw] z-7 text-[3svh] portrait:text-[2.3svh] portrait:px-[2.5vw] text-center scribbler bg-white border-[0.2svh] border-black px-[1vw] py-[0.5svh] drop-shadow-md drop-shadow-black/40 test-shadow-darker"
+				className="absolute top-[2svh] portrait:top-[20svh] left-[50%] translate-x-[-50%] w-max max-w-[26vw] portrait:max-w-[80vw] z-7 text-[3svh] portrait:text-[2.3svh] portrait:px-[2.5vw] text-center scribbler bg-white border-[0.2svh] border-black px-[1vw] py-[0.5svh] drop-shadow-md drop-shadow-black/40 test-shadow-darker"
 				style={hang(
 					donateOptions !== null,
 					donateOptions !== null && !donated,
@@ -669,7 +669,7 @@ export default function Page5({ nextPage, curtainsOpen }: PageProps) {
 				Would you like to donate? Anything helps!
 			</p>
 			<div
-				className="absolute top-[19svh] portrait:top-[31svh] left-[50%] translate-x-[-50%] flex flex-wrap justify-center gap-[1.5vw] portrait:gap-[2.5vw] portrait:w-[92vw] z-6"
+				className="absolute top-[17.6svh] portrait:top-[33.4svh] left-[50%] translate-x-[-50%] flex flex-wrap justify-center gap-[1.5vw] portrait:gap-[2.5vw] portrait:w-[92vw] z-6"
 				style={hang(
 					donateOptions !== null,
 					donateOptions !== null && !donated,
@@ -683,7 +683,7 @@ export default function Page5({ nextPage, curtainsOpen }: PageProps) {
 						onClick={() => giveDonation(amount)}
 						disabled={donateOptions === null || donated}
 						tabIndex={donateOptions !== null && !donated ? undefined : -1}
-						className="relative w-max text-[3svh] portrait:text-[2.3svh] portrait:px-[2.5vw] text-center scribbler bg-white border-[0.2svh] border-black px-[1vw] py-[0.5svh] drop-shadow-md drop-shadow-black/40 test-shadow-darker border-dashed cursor-pointer disabled:cursor-default"
+						className="relative w-max text-[3svh] portrait:text-[2.3svh] portrait:px-[2.5vw] text-center scribbler bg-white border-[0.3svh] border-black px-[1vw] py-[0.5svh] drop-shadow-md drop-shadow-black/40 test-shadow-darker border-dashed cursor-pointer disabled:cursor-default"
 					>
 						<Strings />
 						{amount === 0

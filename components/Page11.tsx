@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import Strings from "@/components/Strings";
 import { useStage } from "@/components/Stage";
 import useBlinkingDoll from "@/components/useBlinkingDoll";
-import useStats, { type Stat } from "@/components/useStats";
+import useStats, { type Stat, type StatKey } from "@/components/useStats";
+import StatDetail, { statTitle } from "@/components/StatDetail";
 import usePortrait from "@/components/usePortrait";
 import Zhenya from "@/components/Zhenya";
 import { asset } from "@/lib/asset";
@@ -119,12 +120,39 @@ export default function Page11({ curtainsOpen }: PageProps) {
 	const drawings = useDrawings();
 	const stats: Stat[] = [
 		...useStats(settled).flatMap(({ lines }) => lines),
-		[`${drawings.length}`, "drawings in the gallery"],
+		[`${drawings.length}`, "drawings in the gallery", "gallery"],
 	];
-	const place = (i: number) => ({
-		zIndex: 10 - i,
-		transition: `transform 800ms ${PANEL_DROP} ${settled ? STATS_IN_MS + i * DROP_STAGGER_MS : 0}ms`,
-		transform: settled ? "translateY(0)" : "translateY(-110svh)",
+	const [view, setView] = useState<StatKey | null>(null);
+	const [detail, setDetail] = useState<StatKey | null>(null);
+	const openStat = (key: StatKey) => {
+		sound.click();
+		if (key === "gallery") return goTo("/gallery");
+		setDetail(key);
+		setView(key);
+	};
+	const browsed = detail !== null;
+	const closeStat = () => {
+		sound.click();
+		setView(null);
+	};
+	const place = (i: number) => {
+		const delay = !settled
+			? 0
+			: view
+				? i * 40
+				: browsed
+					? 500 + i * 60
+					: STATS_IN_MS + i * DROP_STAGGER_MS;
+		return {
+			zIndex: 10 - i,
+			transition: `transform 800ms ${PANEL_DROP} ${delay}ms`,
+			transform: settled && !view ? "translateY(0)" : "translateY(-110svh)",
+		};
+	};
+	const detailIn = (delay: number) => ({
+		visibility: detail ? ("visible" as const) : ("hidden" as const),
+		transition: `transform 800ms ${PANEL_DROP} ${view ? delay : 0}ms`,
+		transform: view ? "translateY(0)" : "translateY(-110svh)",
 	});
 
 	const loop = drawings.length
@@ -198,13 +226,21 @@ export default function Page11({ curtainsOpen }: PageProps) {
 							className="absolute top-0 left-[68%] translate-x-[-50%] h-[68%] w-[24svh] portrait:hidden overflow-hidden test-shadow-darker"
 							style={{
 								opacity: settled ? 1 : 0,
-								transition: `opacity 900ms ease ${GALLERY_IN_MS}ms`,
+								translate: view ? "60vw 0" : "0 0",
+								transition: `opacity 900ms ease ${browsed ? 0 : GALLERY_IN_MS}ms, translate 900ms ${DOLL_DROP} ${view || !browsed ? 0 : 400}ms`,
 							}}
 						>
 							<Strings inset="15%" place="h-full top-0" />
 							{loop.length > 0 && (
 								<div
-									className="flex flex-col marquee-up hover-pause pointer-events-auto"
+									role="link"
+									tabIndex={settled && !view ? 0 : -1}
+									aria-label="Open the gallery"
+									onClick={() => goTo("/gallery")}
+									onKeyDown={(e) => {
+										if (e.key === "Enter") goTo("/gallery");
+									}}
+									className="flex flex-col marquee-up hover-pause pointer-events-auto cursor-pointer"
 									style={{ animationDuration: `${loop.length * 7}s` }}
 								>
 									{[0, 1].map((copy) => (
@@ -231,16 +267,19 @@ export default function Page11({ curtainsOpen }: PageProps) {
 						<section className="absolute top-[17%] left-[42%] portrait:top-[16%] portrait:left-[50%] translate-x-[-50%] w-[30%] portrait:w-[50%] flex flex-col items-center gap-[1.2svh]">
 							<h2
 								className={`${LABEL} w-max text-[3.5svh] portrait:text-[1.6svh]`}
-								style={place(0)}
+								style={{ ...place(0), translate: view ? "0 -60svh" : "0 0" }}
 							>
 								<Strings inset="0.8vw" />
 								Your stats
 							</h2>
 							<div className="grid grid-cols-3 gap-[1.2svh] w-full">
-								{stats.map(([value, label], i) => (
-									<p
+								{stats.map(([value, label, key], i) => (
+									<button
 										key={i}
-										className={`${LABEL} flex flex-col items-center justify-center gap-[0.4svh] min-h-[8svh] portrait:min-h-[5svh] border-[0.3svh]`}
+										onClick={() => openStat(key)}
+										tabIndex={settled && !view ? undefined : -1}
+										aria-label={`${value} ${label} - ${key === "gallery" ? "open the gallery" : "see more"}`}
+										className={`${BUTTON.replace("border-[0.3svh]", "")} flex flex-col items-center justify-center gap-[0.4svh] min-h-[8svh] portrait:min-h-[5svh] border-[0.3svh] pointer-events-auto`}
 										style={place(i + 1)}
 									>
 										<Strings inset="0.8vw" />
@@ -250,9 +289,40 @@ export default function Page11({ curtainsOpen }: PageProps) {
 										<span className="text-[1.8svh] portrait:text-[1svh] leading-tight text-black/70">
 											{label}
 										</span>
-									</p>
+									</button>
 								))}
 							</div>
+						</section>
+
+						<section
+							aria-label={detail ? statTitle(detail) : undefined}
+							aria-hidden={!view}
+							className="absolute top-[16%] left-[42%] portrait:top-[15%] portrait:left-[50%] translate-x-[-50%] w-[29%] portrait:w-[56%] flex flex-col items-center gap-[1.5svh] portrait:gap-[1svh]"
+						>
+							<h2
+								className={`${LABEL} w-max text-[3.5svh] portrait:text-[1.8svh]`}
+								style={{ ...detailIn(250), zIndex: 3 }}
+							>
+								<Strings inset="0.8vw" />
+								{detail ? statTitle(detail) : ""}
+							</h2>
+							<div
+								data-panel
+								className={`${LABEL.replace("text-center", "text-left")} w-full max-h-[34svh] portrait:max-h-[26svh] overflow-y-auto pointer-events-auto px-[1.2vw] portrait:px-[3vw] py-[1.5svh]`}
+								style={{ ...detailIn(400), zIndex: 2 }}
+							>
+								<Strings inset="0.8vw" />
+								{detail && <StatDetail view={detail} />}
+							</div>
+							<button
+								onClick={closeStat}
+								tabIndex={view ? undefined : -1}
+								className={`${BUTTON} w-max text-[2.4svh] portrait:text-[1.4svh] pointer-events-auto`}
+								style={{ ...detailIn(550), zIndex: 1 }}
+							>
+								<Strings inset="0.8vw" />
+								{"<-"} All stats
+							</button>
 						</section>
 
 						<nav
@@ -264,8 +334,9 @@ export default function Page11({ curtainsOpen }: PageProps) {
 									key={href}
 									className="relative test-shadow-darker"
 									style={{
-										transition: `transform 900ms ${DOLL_DROP} ${settled ? EXTRAS_IN_MS + i * DROP_STAGGER_MS : 0}ms`,
-										transform: settled ? "translateY(0)" : "translateY(60svh)",
+										transition: `transform 900ms ${DOLL_DROP} ${!settled || view ? i * 60 : browsed ? 500 + i * 80 : EXTRAS_IN_MS + i * DROP_STAGGER_MS}ms`,
+										transform:
+											settled && !view ? "translateY(0)" : "translateY(60svh)",
 									}}
 								>
 									<img
@@ -287,7 +358,7 @@ export default function Page11({ curtainsOpen }: PageProps) {
 											e.preventDefault();
 											goTo(href);
 										}}
-										tabIndex={settled ? undefined : -1}
+										tabIndex={settled && !view ? undefined : -1}
 										className={`${BUTTON} block w-max text-[2.3svh] portrait:text-[1.3svh] pointer-events-auto z-1`}
 									>
 										{title} {"->"}

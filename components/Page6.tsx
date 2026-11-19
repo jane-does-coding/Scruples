@@ -83,6 +83,13 @@ const COLORS = [
 	{ name: "Brown", value: "#7a4a24" },
 ];
 
+const PEN_COLORS = [
+	{ name: "Black", value: "#000000" },
+	{ name: "Red", value: "#d63a2f" },
+	{ name: "Green", value: "#3f9a4a" },
+	{ name: "Purple", value: "#7b4bb7" },
+];
+
 const FRAME_VH = 38;
 const BIG_FRAME_VH = 50;
 const PORTRAIT_FRAME_VH = 30;
@@ -131,6 +138,7 @@ const YourArt = ({
 
 export default function Page6({ nextPage, curtainsOpen }: PageProps) {
 	const { owned, keepDrawing } = useStage();
+	const palette = owned.includes("pens") ? [...COLORS, ...PEN_COLORS] : COLORS;
 	const tools = (["notebook", "pens"] as const).filter((item) =>
 		owned.includes(item),
 	);
@@ -420,7 +428,7 @@ export default function Page6({ nextPage, curtainsOpen }: PageProps) {
 				})()}
 			>
 				<Strings />
-				{COLORS.map((c) => (
+				{palette.map((c) => (
 					<button
 						key={c.value}
 						onClick={() => setColor(c.value)}

@@ -87,6 +87,11 @@ type Who = "zhenya" | "daphne";
 const WALK_MS = 3500;
 const LINE_MS = 900;
 
+const CARPET_LINE: { who: Who; text: string } = {
+	who: "daphne",
+	text: "The backstage?? Woah, that's a cool carpet!",
+};
+
 const REPLY: Record<Choice, { who: Who; text: string }[]> = {
 	fine: [
 		{ who: "daphne", text: "My drawing is there too!" },
@@ -575,7 +580,7 @@ const Wall = ({ children }: { children?: React.ReactNode }) => (
 );
 
 export default function Page10({ curtainsOpen }: PageProps) {
-	const { goTo, myDrawing, give, findMoney, owned } = useStage();
+	const { goTo, myDrawing, give, findMoney, owned, say } = useStage();
 	const saved = useDrawings().find((d) => !d.id.startsWith("sample"));
 	const mine = myDrawing ?? saved?.image ?? null;
 	const blinkSrc = useBlinkingDoll();
@@ -604,6 +609,7 @@ export default function Page10({ curtainsOpen }: PageProps) {
 	const [frame, setFrame] = useState(-1);
 	const [lit, setLit] = useState({ lamp: false, stars: false });
 	const [photo, setPhoto] = useState<PropState>(AT_REST);
+	const [coolCarpet, setCoolCarpet] = useState(false);
 	const [keyFound, setKeyFound] = useState(false);
 	const [keyShown, setKeyShown] = useState(false);
 	useEffect(() => {
@@ -750,6 +756,7 @@ export default function Page10({ curtainsOpen }: PageProps) {
 
 	const choose = (picked: Choice) => {
 		sound.click();
+		setCoolCarpet(carpet.stage === "rest");
 		setChoice(picked);
 		setPhase("c");
 		later(600, () => {
@@ -768,11 +775,17 @@ export default function Page10({ curtainsOpen }: PageProps) {
 		sound.click();
 		setCReady(false);
 		setCStep(cStep + 1);
-		if (choice === "upset" && cStep === 1) daphneFrown.playFrownReverse();
+		if (choice === "upset" && cStep === 1 + intro)
+			daphneFrown.playFrownReverse();
 		later(LINE_MS, () => setCReady(true));
 	};
 
-	const lines = choice ? REPLY[choice].map((line, i) => ({ ...line, i })) : [];
+	const intro = coolCarpet ? 1 : 0;
+	const lines = choice
+		? [...(coolCarpet ? [CARPET_LINE] : []), ...REPLY[choice]].map(
+				(line, i) => ({ ...line, i }),
+			)
+		: [];
 
 	return (
 		<div className="h-full relative">
@@ -813,7 +826,7 @@ export default function Page10({ curtainsOpen }: PageProps) {
 							sound.click();
 							findSecret("book");
 							try {
-								if (localStorage.getItem(BOOK_KEY)) return;
+								if (localStorage.getItem(BOOK_KEY)) return say("Empty book");
 								localStorage.setItem(BOOK_KEY, "1");
 							} catch {}
 							findMoney(20, "tucked inside the pink book");
@@ -902,7 +915,7 @@ export default function Page10({ curtainsOpen }: PageProps) {
 			<div className="fixed top-[36svh] portrait:top-[70svh] left-[71vw] portrait:left-[50vw] translate-x-[-50%] w-max max-w-[30vw] portrait:max-w-[60vw] flex flex-col items-center gap-[2svh] z-9 pointer-events-none">
 				<p
 					className={`${LABEL} text-[3.4svh] portrait:text-[2.3svh] z-2`}
-					style={hang(shown && !going, "top")}
+					style={away(shown, shown && !going)}
 				>
 					<Strings inset="1vw" />
 					{"Wait, what's that?"}
@@ -911,7 +924,7 @@ export default function Page10({ curtainsOpen }: PageProps) {
 					onClick={follow}
 					disabled={going}
 					className={`${BUTTON} text-[3svh] portrait:text-[2.2svh] z-1 pointer-events-auto`}
-					style={hang(shown && !going, "top", 300)}
+					style={away(shown, shown && !going, 300)}
 				>
 					<Strings inset="1vw" />
 					Peek through {"->"}

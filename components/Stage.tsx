@@ -70,10 +70,12 @@ const backHref = (pathname: string) => {
 	const n = STORY_PAGES.findIndex((p) => p.href === pathname) + 1;
 	if (n) return n > 1 ? storyHref(n - 1) : null;
 	if (pathname.startsWith("/art-piece/")) return "/zhenya-likes-art";
+	if (pathname === "/behind-the-keyhole") return "/art-on-social-media";
 	return null;
 };
 
 export type BuyResult = "bought" | "already-owned" | "not-enough-money";
+export type MoneyEntry = { text: string; amount: number };
 
 type StageContextValue = {
 	curtainsOpen: boolean;
@@ -85,6 +87,7 @@ type StageContextValue = {
 	donate: (amount: number) => void;
 	findMoney: (amount: number, where: string) => void;
 	say: (text: string) => void;
+	ledger: MoneyEntry[];
 	keepDrawing: (drawing: Omit<Drawing, "key">) => void;
 	myDrawing: string | null;
 	hat: string | null;
@@ -182,6 +185,9 @@ export default function Stage({ children }: { children: ReactNode }) {
 	const [navOpen, setNavOpen] = useState(false);
 
 	const [money, setMoney] = useState(STARTING_MONEY);
+	const [ledger, setLedger] = useState<MoneyEntry[]>([]);
+	const record = (text: string, amount: number) =>
+		setLedger((entries) => [...entries, { text, amount }]);
 	const [owned, setOwned] = useState<ItemId[]>([]);
 	const [note, setNote] = useState<{
 		text: string;
@@ -201,6 +207,7 @@ export default function Stage({ children }: { children: ReactNode }) {
 		const { price } = ITEMS[item];
 		if (price > money) return "not-enough-money";
 		setMoney(money - price);
+		record(`Bought ${ITEMS[item].name}`, -price);
 		setOwned([...owned, item]);
 		notify(`${ITEMS[item].name} was added to inventory`);
 		itemAdded();
@@ -219,12 +226,14 @@ export default function Stage({ children }: { children: ReactNode }) {
 	};
 	const findMoney = (amount: number, where: string) => {
 		setMoney((m) => m + amount);
+		record(`Found ${where}`, amount);
 		notify(`You found $${amount} ${where}`);
 		itemAdded();
 	};
 	const donate = (amount: number) => {
 		if (amount <= 0) return;
 		setMoney((m) => m - amount);
+		record("Gave Daphne a donation", -amount);
 		notify(`You gave Daphne $${amount}`);
 	};
 	const openBox = () => {
@@ -293,6 +302,7 @@ export default function Stage({ children }: { children: ReactNode }) {
 	const sell = (item: ItemId) => {
 		setOwned(owned.filter((i) => i !== item));
 		setMoney(money + ITEMS[item].price);
+		record(`Sold ${ITEMS[item].name}`, ITEMS[item].price);
 		notify(`${ITEMS[item].name} was sold for $${ITEMS[item].price}`);
 		closeItem();
 	};
@@ -300,7 +310,7 @@ export default function Stage({ children }: { children: ReactNode }) {
 	const moneyBills = [
 		...Array.from({ length: bills.fives }, () => BILL_IMAGES.five),
 		...Array.from({ length: bills.ones }, () => BILL_IMAGES.one),
-	];
+	].slice(0, 3);
 
 	const [drawings, setDrawings] = useState<Drawing[]>([]);
 	const keepDrawing = (drawing: Omit<Drawing, "key">) => {
@@ -816,7 +826,12 @@ export default function Stage({ children }: { children: ReactNode }) {
 				if (saved) {
 					setReached((furthest) => Math.max(furthest, saved.reached ?? 0));
 					setMoney(saved.money ?? STARTING_MONEY);
-					setOwned(saved.owned ?? []);
+					setLedger(Array.isArray(saved.ledger) ? saved.ledger : []);
+					setOwned(
+						((saved.owned ?? []) as string[]).filter(
+							(item): item is ItemId => item in ITEMS,
+						),
+					);
 					setDrawings(saved.drawings ?? []);
 					setWearing(saved.wearing ?? null);
 					setPinsOn(saved.pinsOn ?? false);
@@ -840,6 +855,7 @@ export default function Stage({ children }: { children: ReactNode }) {
 					wearing,
 					pinsOn,
 					ribbonOn,
+					ledger,
 				}),
 			);
 		} catch {}
@@ -852,6 +868,7 @@ export default function Stage({ children }: { children: ReactNode }) {
 		wearing,
 		pinsOn,
 		ribbonOn,
+		ledger,
 	]);
 	useEffect(() => {
 		const timer = setTimeout(
@@ -893,6 +910,7 @@ export default function Stage({ children }: { children: ReactNode }) {
 				donate,
 				findMoney,
 				say: (text: string) => notify(text, false),
+				ledger,
 				keepDrawing,
 				myDrawing: drawings.at(-1)?.image ?? null,
 				hat: wearing && owned.includes("hats") ? HATS[wearing].wear : null,
@@ -1308,7 +1326,7 @@ export default function Stage({ children }: { children: ReactNode }) {
 											<li
 												key={entry?.key ?? `empty-${g}`}
 												inert={hidden}
-												className={`relative w-(--slot) h-(--slot) bg-white/20 border-[0.3svh] border-black border-dashed flex items-center justify-center ${entry ? "cursor-pointer" : ""}`}
+												className={`relative w-(--slot) h-(--slot) bg-white/20 border-[0.3svh] border-black border-dashed flex items-center justify-center ${entry ? "cursor-pointer" : "dash-box"}`}
 												style={{
 													opacity:
 														slotsHidden || hidden || openItem?.slot === k
