@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Comic_Neue } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import Stage from "@/components/Stage";
 import { FONT_SCRIPT } from "@/lib/fontScript";
 import { OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
@@ -87,6 +88,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 					}}
 				/>
 				<Stage>{children}</Stage>
+				<Analytics />
 			</body>
 		</html>
 	);

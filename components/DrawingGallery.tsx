@@ -4,7 +4,7 @@ import Strings from "@/components/Strings";
 import { useEffect, useState } from "react";
 import { useStage } from "@/components/Stage";
 import usePortrait from "@/components/usePortrait";
-import { useDrawings, type Drawing } from "@/lib/drawings";
+import { useGalleryDrawings, type Drawing } from "@/lib/drawings";
 
 const LABEL =
 	"text-center scribbler bg-white border-[0.2svh] border-black px-[1vw] portrait:px-[2.5vw] py-[0.5svh] drop-shadow-md drop-shadow-black/40 test-shadow-darker";
@@ -31,7 +31,7 @@ export default function DrawingGallery() {
 		const timer = setTimeout(() => setShown(true), 0);
 		return () => clearTimeout(timer);
 	}, [curtainsOpen]);
-	const drawings = useDrawings();
+	const drawings = useGalleryDrawings();
 	const [open, setOpen] = useState<Drawing | null>(null);
 	const [closeUp, setCloseUp] = useState(false);
 	const view = (drawing: Drawing) => {

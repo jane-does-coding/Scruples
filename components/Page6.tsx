@@ -9,7 +9,6 @@ import { asset } from "@/lib/asset";
 import usePortrait from "@/components/usePortrait";
 import { FRAMES } from "@/lib/frames";
 import { saveDrawing } from "@/lib/drawings";
-import { drawRandomDoodle } from "@/lib/doodles";
 import { ITEMS } from "@/lib/shop";
 import {
 	penDown as startStroke,
@@ -40,6 +39,7 @@ const PAINT_OUT = asset("/imgs/daphne/paint-out.webp");
 const PAINT_AWAY = asset("/imgs/daphne/paint-away.webp");
 const HOLDING_PALETTE = asset("/imgs/daphne/daphne-palette.webp");
 const PAINT_MS = 910;
+const DAPHNES_DRAWING = ITEMS["daphne-drawing"].image;
 
 const TALK_EXIT_STAGGER_MS = 100;
 
@@ -192,6 +192,7 @@ export default function Page6({ nextPage, curtainsOpen }: PageProps) {
 	const pen = useRef<Pen | null>(null);
 	const [drew, setDrew] = useState(false);
 	const [drawingUrl, setDrawingUrl] = useState<string | null>(null);
+	const skipped = drawingUrl === DAPHNES_DRAWING;
 	const [color, setColor] = useState(COLORS[3].value);
 	const [big, setBig] = useState(false);
 	const portrait = usePortrait();
@@ -285,10 +286,12 @@ export default function Page6({ nextPage, curtainsOpen }: PageProps) {
 		later(CAN_DRAW_MS, () => setCanDraw(true));
 	};
 
-	const done = () => {
-		const url = canvasRef.current?.toDataURL("image/png") ?? null;
+	const done = (daphnes = false) => {
+		const url = daphnes
+			? DAPHNES_DRAWING
+			: (canvasRef.current?.toDataURL("image/png") ?? null);
 		setDrawingUrl(url);
-		if (url)
+		if (url && !daphnes)
 			framed(url).then((image) => {
 				keepDrawing({
 					name: "Your drawing",
@@ -310,11 +313,7 @@ export default function Page6({ nextPage, curtainsOpen }: PageProps) {
 	};
 
 	const skip = () => {
-		const canvas = canvasRef.current;
-		if (!canvas) return;
-		const [blue, yellow, orange, brown] = COLORS.map((c) => c.value);
-		drawRandomDoodle(canvas, { blue, yellow, orange, brown });
-		done();
+		done(true);
 	};
 
 	const sayVerdict = () => {
@@ -414,6 +413,13 @@ export default function Page6({ nextPage, curtainsOpen }: PageProps) {
 					className="h-full w-auto max-w-none relative z-2 pointer-events-none"
 					alt="An empty picture frame"
 				/>
+				{drawingUrl === DAPHNES_DRAWING && (
+					<img
+						src={DAPHNES_DRAWING}
+						className="absolute inset-0 h-full w-auto max-w-none z-3 pointer-events-none"
+						alt="Daphne's drawing of a smiley face on an easel"
+					/>
+				)}
 			</div>
 
 			<div
@@ -490,7 +496,7 @@ export default function Page6({ nextPage, curtainsOpen }: PageProps) {
 					Clear
 				</button>
 				<button
-					onClick={done}
+					onClick={() => done()}
 					disabled={stage !== 1 || !drew}
 					tabIndex={canDraw && stage === 1 ? undefined : -1}
 					className={`relative w-full portrait:w-max ${BUTTON} disabled:opacity-60`}
@@ -501,7 +507,7 @@ export default function Page6({ nextPage, curtainsOpen }: PageProps) {
 					onClick={skip}
 					disabled={stage !== 1}
 					tabIndex={canDraw && stage === 1 ? undefined : -1}
-					title="Skip drawing - a doodle goes in the frame instead"
+					title="Skip drawing - Daphne's drawing goes in the frame instead"
 					className={`relative w-full portrait:w-max ${BUTTON}`}
 				>
 					Skip
@@ -518,7 +524,7 @@ export default function Page6({ nextPage, curtainsOpen }: PageProps) {
 				})}
 			>
 				<Strings />
-				Hmm... it&apos;s not very good
+				{skipped ? "I didn't draw anything..." : "Hmm... it's not very good"}
 			</button>
 
 			<p
@@ -529,7 +535,9 @@ export default function Page6({ nextPage, curtainsOpen }: PageProps) {
 				})}
 			>
 				<Strings />
-				But did you have a good time?
+				{skipped
+					? "That's okay! Have mine."
+					: "But did you have a good time?"}
 			</p>
 
 			<button
@@ -542,7 +550,7 @@ export default function Page6({ nextPage, curtainsOpen }: PageProps) {
 				})}
 			>
 				<Strings />
-				Yes, I did!
+				{skipped ? "Thank you, Daphne!" : "Yes, I did!"}
 			</button>
 
 			<PopsicleButton

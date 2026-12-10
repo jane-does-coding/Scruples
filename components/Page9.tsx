@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Strings from "@/components/Strings";
 import PopsicleButton from "@/components/PopsicleButton";
 import { useStage } from "@/components/Stage";
@@ -116,7 +116,6 @@ const QUESTIONS: Record<Question, { ask: string; answers: Answer[] }> = {
 const OUTRO = [
 	"A drawing is a little piece of whoever made it.",
 	"Even the wobbly ones. Especially the wobbly ones.",
-	"Come on. I'll show you where I make mine.",
 ];
 const ENDINGS: Record<Ending, string[]> = {
 	talk: ["And a Magic Button has nothing to say.", ...OUTRO],
@@ -128,7 +127,6 @@ const INTRO = "Everyone's shouting. Nobody's saying why.";
 const isQuestion = (id: Question | Ending): id is Question => id in QUESTIONS;
 
 const TALK_AT_MS = TWEAK_MS + 1800;
-const LINE_MS = 2800;
 const SAY_SWAP_MS = 450;
 const PICK_FLIP_MS = 700;
 const PICK_HOLD_MS = 900;
@@ -229,6 +227,8 @@ export default function Page9({ curtainsOpen }: PageProps) {
 	const [picked, setPicked] = useState<number | null>(null);
 	const [lean, setLean] = useState(false);
 	const [done, setDone] = useState(false);
+	const [ending, setEnding] = useState<string[] | null>(null);
+	const [lineAt, setLineAt] = useState(0);
 
 	const say = (text: string) => {
 		setSaying(false);
@@ -247,12 +247,36 @@ export default function Page9({ curtainsOpen }: PageProps) {
 		});
 	};
 	const finish = (id: Ending) => {
-		ENDINGS[id].forEach((line, k) => later(k * LINE_MS, () => say(line)));
-		later((ENDINGS[id].length - 1) * LINE_MS + 900, () => {
-			setDone(true);
-			sound.chime();
-		});
+		setEnding(ENDINGS[id]);
+		setLineAt(0);
+		say(ENDINGS[id][0]);
 	};
+	const next = () => {
+		if (!saying) return;
+		sound.click();
+		if (said === INTRO) return ask("root");
+		if (!ending) return;
+		const at = lineAt + 1;
+		setLineAt(at);
+		say(ending[at]);
+		if (at === ending.length - 1)
+			later(SAY_SWAP_MS + 700, () => {
+				setDone(true);
+				sound.chime();
+			});
+	};
+	const nextUp =
+		saying &&
+		(said === INTRO ||
+			(ending !== null &&
+				said === ending[lineAt] &&
+				lineAt < ending.length - 1));
+	const [nextEver, setNextEver] = useState(false);
+	useEffect(() => {
+		if (!nextUp) return;
+		const t = setTimeout(() => setNextEver(true), 0);
+		return () => clearTimeout(t);
+	}, [nextUp]);
 	const pick = (i: number) => {
 		if (picked !== null || !answersIn) return;
 		const { next } = QUESTIONS[question].answers[i];
@@ -277,12 +301,6 @@ export default function Page9({ curtainsOpen }: PageProps) {
 		}, TALK_AT_MS);
 		return () => clearTimeout(t);
 	}, [stage]);
-	const startAsking = useEffectEvent(() => ask("root"));
-	useEffect(() => {
-		if (said !== INTRO) return;
-		const t = setTimeout(startAsking, LINE_MS);
-		return () => clearTimeout(t);
-	}, [said]);
 
 	const whaaa = () => {
 		if (flipped) return;
@@ -378,6 +396,18 @@ export default function Page9({ curtainsOpen }: PageProps) {
 				{said}
 			</p>
 
+			<button
+				onClick={next}
+				disabled={!nextUp}
+				tabIndex={nextUp ? 0 : -1}
+				aria-hidden={!nextUp}
+				className={`absolute top-[24svh] left-[calc(40%-3vw)] portrait:top-[50svh] portrait:left-[42%] translate-x-[-50%] w-max text-[3svh] portrait:text-[2.2svh] z-8 ${BUTTON.replace("test-shadow-darkest", "test-shadow-darker")}`}
+				style={hang(nextEver, nextUp, "top", { delay: 500 })}
+			>
+				<Strings />
+				Next {"->"}
+			</button>
+
 			{QUESTIONS[question].answers.map((answer, i) => {
 				const flipped = picked === i;
 				return (
@@ -410,7 +440,7 @@ export default function Page9({ curtainsOpen }: PageProps) {
 						>
 							<Strings />
 							<span
-								className={`${FACE} border-dashed border-[0.3svh] block backface-hidden`}
+								className={`${FACE} ants border-dashed border-[0.3svh] block backface-hidden`}
 							>
 								{answer.text}
 							</span>

@@ -6,6 +6,7 @@ export type Drawing = {
 	image: string;
 	madeAt: number;
 	by: string;
+	cloudId?: string;
 };
 
 const STORAGE_KEY = "scruples-drawings";
@@ -47,6 +48,24 @@ export const saveDrawing = (image: string, by = NO_NAME) => {
 		}
 	}
 	window.dispatchEvent(new Event(CHANGE_EVENT));
+	shareDrawing(drawing.id, image);
+};
+
+const shareDrawing = async (id: string, image: string) => {
+	try {
+		const res = await fetch("/api/drawings", {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ image }),
+		});
+		if (!res.ok) return;
+		const { id: cloudId } = await res.json();
+		const all = loadDrawings().map((d) =>
+			d.id === id ? { ...d, cloudId } : d,
+		);
+		localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
+		window.dispatchEvent(new Event(CHANGE_EVENT));
+	} catch {}
 };
 
 export const useDrawings = () => {
@@ -63,4 +82,27 @@ export const useDrawings = () => {
 		};
 	}, []);
 	return drawings;
+};
+
+export const useGalleryDrawings = () => {
+	const mine = useDrawings();
+	const [shared, setShared] = useState<Drawing[]>([]);
+	useEffect(() => {
+		let live = true;
+		fetch("/api/drawings")
+			.then((res) => (res.ok ? res.json() : { drawings: [] }))
+			.then((data: { drawings?: Drawing[] }) => {
+				if (live) setShared(data.drawings ?? []);
+			})
+			.catch(() => {});
+		return () => {
+			live = false;
+		};
+	}, []);
+	const sharedIds = new Set(shared.map((d) => d.id));
+	const local = mine.filter(
+		(d) =>
+			!d.id.startsWith("sample") && !(d.cloudId && sharedIds.has(d.cloudId)),
+	);
+	return [...local, ...shared, ...SAMPLE_DRAWINGS];
 };

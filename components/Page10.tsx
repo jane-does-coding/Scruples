@@ -391,7 +391,7 @@ const Hotspot = ({
 				strokeDasharray="4 3"
 				strokeLinejoin="round"
 				style={{
-					pointerEvents: "visiblePainted",
+					pointerEvents: "fill",
 					transition: "stroke-opacity 400ms ease, stroke-width 400ms ease",
 				}}
 			/>

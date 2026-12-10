@@ -1,165 +1,184 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Strings, { LABEL, BUTTON } from "@/components/Strings";
 import PopsicleButton from "@/components/PopsicleButton";
 import { useStage } from "@/components/Stage";
-import useBlinkingDoll from "@/components/useBlinkingDoll";
+import useBlinkingDoll, { DAPHNE } from "@/components/useBlinkingDoll";
 import useFrownDoll, { ZHENYA_FROWN } from "@/components/useFrownDoll";
-import Zhenya from "@/components/Zhenya";
+import useHeheDoll from "@/components/useHeheDoll";
 import usePortrait from "@/components/usePortrait";
+import useWowDoll from "@/components/useWowDoll";
+import Zhenya from "@/components/Zhenya";
 import { asset } from "@/lib/asset";
 import { loadSecrets } from "@/lib/secrets";
+import { ITEMS } from "@/lib/shop";
 import * as sound from "@/lib/sound";
 
 const DOLL_DROP = "cubic-bezier(0.34, 1.1, 0.64, 1)";
 const LABEL_DROP = "cubic-bezier(0.34, 1.25, 0.64, 1)";
 const BACK = "/art-on-social-media";
-const COPY_GAP_MS = 1100;
+const SWAP_MS = 450;
 
-const SMILE = asset("/imgs/art/drawing-smile.webp");
-const LILIES = asset("/imgs/art/drawing-lilies.webp");
-
-type Post = {
-	by: string;
-	image: string;
-	likes: number;
-	caption: string;
-	copy?: boolean;
-	signed?: boolean;
-	tint?: string;
-};
-
-const POSTS: Post[] = [
+const POSTS = [
 	{
-		by: "noor.draws",
-		image: SMILE,
-		likes: 3,
-		caption: "day 1. I'm going to draw every day. please don't laugh",
+		src: asset("/imgs/social/insta1.webp"),
+		by: "star_birde",
+		href: "https://www.instagram.com/p/Ddq5HoOCRNT/",
 	},
 	{
-		by: "noor.draws",
-		image: LILIES,
-		likes: 1204,
-		caption: "day 730. two whole years! thank you for staying",
+		src: asset("/imgs/social/insta2.webp"),
+		by: "hazymoons__",
+		href: "https://www.instagram.com/p/Dcb_GJZt2tD",
 	},
 	{
-		by: "magic.button.art",
-		image: LILIES,
-		likes: 48200,
-		caption: "lilies, noor.draws style, masterpiece, 8k",
-		copy: true,
-		tint: "saturate(2.2) contrast(1.35) hue-rotate(-12deg)",
+		src: asset("/imgs/social/insta3.webp"),
+		by: "miralencis",
+		href: "https://www.instagram.com/p/DRXYq8PiGAC/",
 	},
 	{
-		by: "dreamz_generated",
-		image: LILIES,
-		likes: 61900,
-		caption: "made this in 3 seconds lol",
-		copy: true,
-		tint: "saturate(1.8) contrast(1.5) hue-rotate(40deg) blur(0.4px)",
+		src: asset("/imgs/social/insta4.webp"),
+		by: "tomfieldart",
+		href: "https://www.instagram.com/p/Dd6tuMIEWhr/",
 	},
 	{
-		by: "prompt.queen",
-		image: LILIES,
-		likes: 97300,
-		caption: "who needs artists anymore",
-		copy: true,
-		tint: "saturate(2.6) contrast(1.2) hue-rotate(160deg)",
-	},
-	{
-		by: "noor.draws",
-		image: LILIES,
-		likes: 212,
-		caption:
-			"day 731. still here, still drawing. if you love my art, tell people it's mine.",
-		signed: true,
+		src: asset("/imgs/social/insta5.webp"),
+		by: "prith0523",
+		href: "https://www.instagram.com/p/DZLF-KpEytA/",
 	},
 ];
 
-const NOOR = 5;
-const COPIES = [2, 3, 4];
+type Speaker = "daphne" | "zhenya";
+type Line = { by: Speaker; text: string; choices?: string[] };
 
-const FANS = [
-	{ by: "lily.pad", text: "you're the reason I started drawing" },
-	{ by: "tomas_sketches", text: "how do you shade like that??" },
+const HATE = [
+	{
+		text: "ugly lol",
+		place: { left: "71%", top: "3svh" },
+		phone: { left: "62%", top: "3svh" },
+	},
+	{
+		text: "my little brother draws better",
+		place: { left: "89%", top: "8svh" },
+		phone: { left: "82%", top: "8svh" },
+	},
+	{
+		text: "why would you even post this",
+		place: { left: "71%", top: "16svh" },
+		phone: { left: "62%", top: "14svh" },
+	},
+	{
+		text: "just use the Magic Button",
+		place: { left: "89%", top: "22svh" },
+		phone: { left: "82%", top: "19svh" },
+	},
+	{
+		text: "0 likes. embarrassing",
+		place: { left: "71%", top: "31svh" },
+		phone: { left: "62%", top: "25svh" },
+	},
+	{
+		text: "stop drawing",
+		place: { left: "88%", top: "37svh" },
+		phone: { left: "82%", top: "30svh" },
+	},
 ];
 
-const KIND_WORDS = [
-	"Your art made me pick up a pencil",
-	"Thank you for sharing your work",
-	"I'll always say it was yours",
+const KIND = [
+	"It's my first one, and I made it!",
+	"I had fun drawing it.",
+	"I'll get better every time.",
 ];
 
-const NARRATION = [
-	["Behind the little door, there's a phone.", "It's still glowing."],
-	[
-		"It's Noor's. She posted one drawing every day for two years.",
-		"Day 1 to day 730. Every artist starts somewhere.",
-	],
-	[
-		"Strangers found her art.",
-		"Some of them picked up a pencil for the first time because of her.",
-	],
-	["Then the copies came.", "Her lilies. Her style. Not her."],
-	[
-		"Nobody drew them. A Magic Button learned from all 730 of her drawings.",
-		"Nobody asked her.",
-	],
-	["Most people do scroll past.", "The copies have more likes."],
-	["Here she is.", "She signs every drawing now. Say something?"],
-	[
-		"Sharing is how artists find each other.",
-		"It shouldn't be how they get copied.",
-		"Credit the artist. Share the person, not the copy.",
-	],
+const LINES: Line[] = [
+	{ by: "daphne", text: "Shh! You found my secret room." },
+	{ by: "daphne", text: "These are my saved posts on Insta." },
+	{ by: "zhenya", text: "Woah... They all have thousands of likes." },
+	{
+		by: "zhenya",
+		text: "And they're all so good. I'm just a beginner. Mine will never look like that.",
+	},
+	{
+		by: "daphne",
+		text: "Every artist you love was a beginner once. You're comparing your first drawing to their thousandth.",
+	},
+	{ by: "daphne", text: "Did you ever post one of yours?" },
+	{ by: "zhenya", text: "Once. This is what people said." },
+	{
+		by: "daphne",
+		text: "Strangers type things online they'd never say to your face.",
+	},
+	{
+		by: "zhenya",
+		text: "And now I hear them every time I pick up a pencil.",
+	},
+	{
+		by: "daphne",
+		text: "Those words say more about them than about your art. Click them to cut them loose.",
+	},
+	{
+		by: "daphne",
+		text: "There. Now - what do YOU think of your drawing?",
+		choices: KIND,
+	},
+	{ by: "zhenya", text: "" },
+	{
+		by: "daphne",
+		text: "A feed only shows someone's best drawing. Never the hundred wobbly ones before it.",
+	},
+	{
+		by: "daphne",
+		text: "And likes only count who saw it. Not how good it is, and not what it's worth.",
+	},
+	{
+		by: "daphne",
+		text: "So be the comment you wish you'd got. Click the posts to send some love!",
+	},
+	{
+		by: "daphne",
+		text: "And always say who made it. Click a post to visit the artist!",
+	},
+	{
+		by: "zhenya",
+		text: "Maybe I'll post again. Not for the likes - because I made it.",
+	},
 ];
+const HATE_FROM = 6;
+const CUT_AT = 9;
+const KIND_AT = 10;
+const LOVE_AT = 14;
+const LAST = LINES.length - 1;
 
-const LOCKED = [
-	"The little door is locked.",
-	"Maybe there's a key somewhere...",
-];
+const showsPosts = (line: number) => (line >= 1 && line <= 4) || line >= 12;
+const showsDrawing = (line: number) => line >= 5 && line <= 11;
 
-const likesText = (n: number) =>
-	n >= 10000
-		? `${(n / 1000).toFixed(1)}k likes`
-		: `${n.toLocaleString("en-US")} likes`;
-
-const hang = (shown: boolean, delay = 0, ms = 800, easing = LABEL_DROP) => ({
-	visibility: shown ? ("visible" as const) : ("hidden" as const),
+const hang = (
+	shown: boolean,
+	{ delay = 0, ms = 800, easing = LABEL_DROP, from = "-120svh" } = {},
+): CSSProperties => ({
+	visibility: shown ? "visible" : "hidden",
 	transition: `transform ${ms}ms ${easing} ${shown ? delay : 0}ms, visibility 0ms linear ${shown ? 0 : ms}ms`,
-	transform: shown ? "translateY(0)" : "translateY(-120svh)",
+	transform: shown ? "translateY(0)" : `translateY(${from})`,
 });
 
-function Heart({ filled }: { filled: boolean }) {
-	return (
-		<svg viewBox="0 0 24 24" className="h-full w-auto" aria-hidden>
-			<path
-				d="M12 20.5s-7.5-4.6-9.2-9.4C1.6 7.6 3.9 4 7.4 4c2 0 3.6 1.1 4.6 2.7C13 5.1 14.6 4 16.6 4c3.5 0 5.8 3.6 4.6 7.1-1.7 4.8-9.2 9.4-9.2 9.4z"
-				fill={filled ? "#e0245e" : "white"}
-				stroke="black"
-				strokeWidth="1.8"
-				strokeLinejoin="round"
-			/>
-		</svg>
-	);
-}
-
 export default function KeyholeStory() {
-	const { curtainsOpen, goTo } = useStage();
-	const blinkSrc = useBlinkingDoll();
+	const { curtainsOpen, goTo, myDrawing } = useStage();
 	const portrait = usePortrait();
+	const zhenyaBlink = useBlinkingDoll();
+	const daphneBlink = useBlinkingDoll(DAPHNE);
+	const wow = useWowDoll();
 	const frown = useFrownDoll(ZHENYA_FROWN);
+	const hehe = useHeheDoll();
+	const zhenyaSrc = frown.src ?? wow.src ?? zhenyaBlink;
+	const daphneSrc = hehe.src ?? daphneBlink;
+
 	const [locked, setLocked] = useState(false);
 	const [shown, setShown] = useState(false);
-	const [beat, setBeat] = useState(0);
-	const [at, setAt] = useState(0);
-	const [busy, setBusy] = useState(false);
-	const [liked, setLiked] = useState<number[]>([]);
-	const [fans, setFans] = useState(0);
-	const [said, setSaid] = useState<string | null>(null);
-	const [replied, setReplied] = useState(false);
-	const [done, setDone] = useState(false);
+	const [line, setLine] = useState(0);
+	const [talking, setTalking] = useState(false);
+	const [picks, setPicks] = useState<string[]>([]);
+	const [cut, setCut] = useState<number[]>([]);
+	const [loved, setLoved] = useState<number[]>([]);
 	const [leaving, setLeaving] = useState(false);
 
 	const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -175,272 +194,289 @@ export default function KeyholeStory() {
 	}, []);
 	useEffect(() => {
 		if (!curtainsOpen) return;
-		const timer = setTimeout(() => setShown(true), 0);
-		return () => clearTimeout(timer);
+		const t = [
+			setTimeout(() => setShown(true), 0),
+			setTimeout(() => setTalking(true), 1300),
+		];
+		return () => t.forEach(clearTimeout);
 	}, [curtainsOpen]);
 
-	const go = (next: number, wait = 700) => {
+	const goToLine = (next: number) => {
+		const sceneChange =
+			showsPosts(next) !== showsPosts(line) ||
+			showsDrawing(next) !== showsDrawing(line);
+		setTalking(false);
+		setLine(next);
+		later(SWAP_MS + (sceneChange ? 900 : 0), () => setTalking(true));
+		if (next === 1) later(1100, wow.playWow);
+		if (next === 3) {
+			wow.playWowReverse();
+			later(1100, frown.playFrown);
+		}
+		if (next === KIND_AT + 1) later(500, wow.playWow);
+		if (next === KIND_AT + 2) wow.playWowReverse();
+		if (next === LAST) later(SWAP_MS, wow.playWow);
+	};
+	const next = () => {
+		if (!nextUp) return;
 		sound.click();
-		setBusy(true);
-		later(wait, () => {
-			setBeat(next);
-			setBusy(false);
-		});
+		goToLine(line + 1);
 	};
-
-	const scrollToNoor = () => {
-		setAt(1);
-		go(1);
-	};
-	const readComments = () => {
-		go(2, 300);
-		FANS.forEach((_, i) => later(500 + i * 700, () => setFans(i + 1)));
-	};
-	const keepScrolling = () => {
+	const choose = (text: string) => {
+		if (!choicesUp) return;
 		sound.click();
-		setBusy(true);
-		setBeat(3);
-		COPIES.forEach((post, i) =>
-			later(400 + i * COPY_GAP_MS, () => {
-				setAt(post);
-				sound.drop();
-				if (i === 0) frown.playFrown();
-			}),
-		);
-		later(400 + COPIES.length * COPY_GAP_MS, () => setBusy(false));
+		setPicks((p) => [...p, text]);
+		goToLine(line + 1);
 	};
-	const findNoor = () => {
+	const cutLoose = (i: number) => {
+		if (line !== CUT_AT || cut.includes(i)) return;
 		sound.click();
-		setBusy(true);
-		setAt(NOOR);
-		frown.playFrownReverse();
-		later(900, () => {
-			setBeat(6);
-			setBusy(false);
-		});
+		const now = [...cut, i];
+		setCut(now);
+		if (now.length < HATE.length) return;
+		later(700, frown.playFrownReverse);
+		later(1100, () => goToLine(KIND_AT));
 	};
-	const comment = (text: string) => {
-		if (said) return;
+	const love = (i: number) => {
+		if (line !== LOVE_AT || loved.includes(i)) return;
 		sound.click();
-		setSaid(text);
-		setLiked((l) => (l.includes(NOOR) ? l : [...l, NOOR]));
-		later(1400, () => {
-			setReplied(true);
+		const now = [...loved, i];
+		setLoved(now);
+		if (now.length < POSTS.length) return;
+		later(500, () => {
 			sound.chime();
+			hehe.playHehe();
 		});
-		later(2600, () => setBeat(7));
-		later(4200, () => setDone(true));
-	};
-	const like = (i: number) => {
-		sound.click();
-		setLiked((l) => (l.includes(i) ? l.filter((x) => x !== i) : [...l, i]));
+		later(1300, () => goToLine(LOVE_AT + 1));
+		later(3800, hehe.playHeheReverse);
 	};
 	const leave = () => {
 		if (leaving) return;
+		sound.click();
 		setLeaving(true);
 		setShown(false);
+		setTalking(false);
 		later(700, () => goTo(BACK));
 	};
 
-	const lines = locked ? LOCKED : NARRATION[beat];
-	const actions: string[] = locked
-		? []
-		: beat === 0
-			? ["Scroll ->"]
-			: beat === 1
-				? ["Read the comments"]
-				: beat === 2
-					? ["Keep scrolling ->"]
-					: beat === 3
-						? ["Who drew these?"]
-						: beat === 4
-							? ["Scroll past", "Find Noor"]
-							: beat === 5
-								? ["Find Noor"]
-								: beat === 6 && !said
-									? KIND_WORDS
-									: [];
-	const act = (text: string) => {
-		if (text === "Scroll ->") return scrollToNoor();
-		if (text === "Read the comments") return readComments();
-		if (text === "Keep scrolling ->") return keepScrolling();
-		if (text === "Who drew these?") return go(4, 300);
-		if (text === "Scroll past") return go(5, 300);
-		if (text === "Find Noor") return findNoor();
-		comment(text);
-	};
-	const showActions = shown && !busy && actions.length > 0;
-	const showPhone = shown && !locked;
+	const current = LINES[line];
+	const choices = locked ? undefined : current.choices;
+	const choicesUp = talking && !!choices;
+	const nextUp =
+		talking &&
+		!locked &&
+		!choices &&
+		line < LAST &&
+		line !== LOVE_AT &&
+		line !== CUT_AT;
+	const hateUp = shown && !locked && line >= HATE_FROM && line <= CUT_AT;
+	const postsUp = shown && !locked && showsPosts(line);
+	const drawingUp = shown && !locked && showsDrawing(line);
+	const linksOn = line > LOVE_AT;
+	const closeUp = shown && (locked || (line === LAST && talking));
+	const speech: Line = locked
+		? {
+				by: "daphne",
+				text: "The little door is locked. Maybe there's a key somewhere...",
+			}
+		: line === KIND_AT + 1
+			? { by: "zhenya", text: picks[0] ?? "" }
+			: current;
+	const yourDrawing = myDrawing ?? ITEMS["daphne-drawing"].image;
 
 	return (
 		<div className="h-full relative">
 			<h1 className="sr-only">Behind the keyhole</h1>
 			<p role="status" aria-live="polite" className="sr-only">
-				{lines.join(" ")}
+				{talking ? speech.text : ""}
 			</p>
 
 			<Zhenya
-				src={frown.src ?? blinkSrc}
-				className="h-[97svh] absolute top-[-27svh] left-[-9vw] portrait:h-[50svh] portrait:top-[-9svh] portrait:left-[-18vw] max-w-none test-shadow-darker z-4"
-				style={hang(shown, 0, 900, DOLL_DROP)}
+				src={zhenyaSrc}
+				className="h-svh absolute top-[-28svh] left-[3%] portrait:h-[40svh] portrait:top-[-9svh] portrait:left-[14%] translate-x-[-50%] max-w-none test-shadow-darker z-4"
+				style={hang(shown, { ms: 900, easing: DOLL_DROP })}
 				alt="Zhenya, a marionette doll on strings"
 			/>
-
 			<div
-				className="absolute top-[2svh] left-[14vw] w-[22vw] portrait:top-[1svh] portrait:left-[33vw] portrait:w-[52vw] flex flex-col items-start gap-[2svh] portrait:gap-[1.2svh] z-6"
-				aria-hidden
+				className="absolute top-[-28svh] left-[30%] h-svh portrait:h-[40svh] portrait:top-[-9svh] portrait:left-[38%] translate-x-[-50%] scale-x-[-1] z-4"
+				style={hang(shown && !locked, {
+					delay: 250,
+					ms: 900,
+					easing: DOLL_DROP,
+				})}
 			>
-				{lines.map((line, i) => (
-					<p
-						key={`${locked}-${beat}-${i}`}
-						className={`${LABEL} text-[3svh] portrait:text-[1.8svh] ${i ? "self-end text-black/80" : ""} ${shown ? "hang-in" : ""}`}
-						style={{
-							...hang(shown, 300 + i * 200),
-							animationDelay: `${i * 250}ms`,
-							zIndex: 3 - i,
-						}}
-					>
-						<Strings />
-						{line}
-					</p>
-				))}
-			</div>
-
-			<div className="absolute top-[40svh] left-[14vw] w-[22vw] portrait:top-auto portrait:bottom-[3svh] portrait:left-[2vw] portrait:w-[42vw] flex flex-wrap portrait:flex-col portrait:items-start gap-[1.2vw] portrait:gap-[2vw] z-7">
-				{actions.map((text, i) => (
-					<button
-						key={`${beat}-${text}`}
-						onClick={() => act(text)}
-						disabled={!showActions}
-						tabIndex={showActions ? undefined : -1}
-						className={`${BUTTON} text-[2.8svh] portrait:text-[1.7svh]`}
-						style={hang(showActions, 200 + i * 150)}
-					>
-						<Strings />
-						{text}
-					</button>
-				))}
+				{/* eslint-disable-next-line @next/next/no-img-element */}
+				<img
+					src={daphneSrc}
+					className="h-full w-auto max-w-none test-shadow-darker"
+					alt="Daphne, another marionette doll on strings"
+				/>
 			</div>
 
 			<div
-				className="absolute top-[-12svh] left-[37vw] h-[70svh] aspect-[9/17] portrait:top-[22svh] portrait:left-auto portrait:right-[5vw] portrait:h-[44svh] z-5 test-shadow-darker"
-				style={hang(showPhone, 500, 1000, DOLL_DROP)}
+				className="absolute top-[2svh] left-[77%] portrait:left-[74%] portrait:top-[3svh] translate-x-[-50%] h-[40svh] portrait:h-[22svh] z-5 test-shadow-darker"
+				style={hang(drawingUp, { delay: 300, ms: 900, easing: DOLL_DROP })}
 			>
-				<Strings inset="18%" />
-				<div className="relative h-full w-full bg-white border-[0.4svh] border-black rounded-[3.5svh] portrait:rounded-[2.4svh] p-[1.2svh] portrait:p-[0.8svh] flex flex-col scribbler">
-					<div className="mx-auto mb-[1svh] h-[0.8svh] w-[22%] rounded-full bg-black" />
-					<div className="flex items-center justify-between border-b-[0.2svh] border-black/30 pb-[0.8svh] px-[0.6svh] text-[1.8svh] portrait:text-[1.2svh]">
-						<span>feed</span>
-						<span className="text-black/50">
-							{at === 0 ? "" : at >= 2 && at <= 4 ? "trending" : "following"}
-						</span>
-					</div>
-					<div className="relative flex-1 min-h-0 overflow-hidden">
+				<Strings inset="22%" />
+				{/* eslint-disable-next-line @next/next/no-img-element */}
+				<img
+					src={yourDrawing}
+					className="relative h-full w-auto max-w-none"
+					alt={
+						myDrawing
+							? "Zhenya's drawing, in its frame"
+							: "The drawing Daphne gave Zhenya, in its frame"
+					}
+				/>
+			</div>
+
+			<div
+				className="absolute inset-0 pointer-events-none"
+				style={hang(postsUp, { delay: 300, ms: 1000, easing: DOLL_DROP })}
+			>
+				<div className="absolute top-[-25svh] right-0 h-svh w-[43.5svh] portrait:top-[-20svh] portrait:right-[3vw] portrait:w-[21.75svh] test-shadow-darker">
+					<Strings inset="2vw" place="h-full top-0" />
+				</div>
+				<div className="absolute top-[-25svh] right-0 portrait:top-[-20svh] portrait:right-[3vw] flex flex-col marquee-up hover-pause test-shadow-darker pointer-events-auto">
+					{[0, 1].map((copy) => (
 						<div
-							className="h-full flex flex-col"
-							style={{
-								transition: "transform 700ms cubic-bezier(0.65, 0, 0.35, 1)",
-								transform: `translateY(${-at * 100}%)`,
-							}}
+							key={copy}
+							className="flex flex-col gap-[4svh] pb-[4svh]"
+							aria-hidden={copy === 1}
 						>
 							{POSTS.map((post, i) => {
-								const hearted = liked.includes(i);
-								const comments = [
-									...(i === 1 ? FANS.slice(0, fans) : []),
-									...(i === NOOR && said ? [{ by: "you", text: said }] : []),
-									...(i === NOOR && replied
-										? [
-												{
-													by: "noor.draws",
-													text: "@you this means everything <3",
-												},
-											]
-										: []),
-								];
-								return (
-									<article
-										key={i}
-										aria-hidden={i !== at}
-										className="h-full shrink-0 flex flex-col gap-[0.7svh] portrait:gap-[0.4svh] pt-[1svh] px-[0.4svh] text-[1.75svh] portrait:text-[1.05svh] leading-snug"
-									>
-										<div className="flex items-center gap-[0.8svh]">
-											<span
-												className={`h-[3svh] w-[3svh] portrait:h-[2svh] portrait:w-[2svh] rounded-full border-[0.2svh] border-black ${post.copy ? "bg-black/80" : "bg-[#f5d36b]"}`}
-											/>
-											<span>{post.by}</span>
-											{post.copy && (
-												<span className="ml-auto text-black/50">AI</span>
-											)}
-										</div>
-										<div
-											className={`relative flex-1 min-h-0 flex items-center justify-center border-[0.2svh] border-black/80 bg-[#fbf8f1] overflow-hidden ${post.copy && at === i ? "copy-glitch" : ""}`}
-										>
-											{/* eslint-disable-next-line @next/next/no-img-element */}
+								const isLoved = loved.includes(i);
+								const canLove = line === LOVE_AT && !isLoved;
+								const focusable = copy === 0 && postsUp;
+								const body = (
+									<>
+										{/* eslint-disable-next-line @next/next/no-img-element */}
+										<img
+											src={post.src}
+											className="h-[60svh] portrait:h-[30svh] w-auto max-w-none"
+											alt={`Art by ${post.by}, posted on Instagram`}
+											draggable={false}
+										/>
+										{isLoved && (
+											// eslint-disable-next-line @next/next/no-img-element
 											<img
-												src={post.image}
-												alt={
-													post.copy
-														? "A copy of Noor's lilies made by a Magic Button"
-														: post.image === SMILE
-															? "Noor's first drawing, a smiley face on an easel"
-															: "Noor's drawing of pink lilies"
-												}
-												className="max-h-full max-w-full object-contain"
-												style={post.tint ? { filter: post.tint } : undefined}
-												draggable={false}
+												src={asset("/imgs/daphne/heart.webp")}
+												className="absolute right-[4%] bottom-[14%] h-[22%] w-auto max-w-none note-pop drop-shadow-md drop-shadow-black/40"
+												alt=""
 											/>
-											{post.signed && (
-												<span className="absolute bottom-[6%] right-[10%] text-[2.2svh] portrait:text-[1.4svh] -rotate-6">
-													- Noor
-												</span>
-											)}
-										</div>
-										<div className="flex items-center gap-[0.8svh]">
-											<button
-												onClick={() => like(i)}
-												tabIndex={i === at && shown ? undefined : -1}
-												aria-pressed={hearted}
-												aria-label={`Like ${post.by}'s post`}
-												className={`h-[2.8svh] portrait:h-[1.9svh] cursor-pointer transition-transform duration-200 ${hearted ? "scale-115" : "hover:scale-110"}`}
-											>
-												<Heart filled={hearted} />
-											</button>
-											<span>{likesText(post.likes + (hearted ? 1 : 0))}</span>
-										</div>
-										<p>
-											<span className="mr-[0.6svh]">{post.by}</span>
-											<span className="text-black/70">{post.caption}</span>
-										</p>
-										{comments.length > 0 && (
-											<ul className="flex flex-col gap-[0.4svh] border-t-[0.15svh] border-black/20 pt-[0.5svh] pb-[0.5svh]">
-												{comments.map((c) => (
-													<li key={c.by + c.text} className="note-pop">
-														<span className="mr-[0.6svh]">{c.by}</span>
-														<span className="text-black/70">{c.text}</span>
-													</li>
-												))}
-											</ul>
 										)}
-									</article>
+									</>
+								);
+								return linksOn ? (
+									<a
+										key={post.src}
+										href={post.href}
+										target="_blank"
+										rel="noopener noreferrer"
+										aria-label={`Visit ${post.by} on Instagram`}
+										tabIndex={focusable ? undefined : -1}
+										className="relative block"
+									>
+										{body}
+									</a>
+								) : (
+									<button
+										key={post.src}
+										onClick={() => love(i)}
+										disabled={!canLove}
+										aria-label={
+											isLoved
+												? `You sent ${post.by} some love`
+												: `Send ${post.by} some love`
+										}
+										tabIndex={focusable && canLove ? undefined : -1}
+										className="relative block disabled:cursor-default"
+									>
+										{body}
+									</button>
 								);
 							})}
 						</div>
-					</div>
+					))}
+				</div>
+			</div>
+
+			{HATE.map((comment, i) => {
+				const gone = cut.includes(i);
+				const cuttable = line === CUT_AT && !gone;
+				return (
+					<button
+						key={comment.text}
+						onClick={() => cutLoose(i)}
+						disabled={!cuttable}
+						tabIndex={cuttable ? undefined : -1}
+						aria-label={cuttable ? `Cut loose: ${comment.text}` : comment.text}
+						aria-hidden={!hateUp || gone}
+						className={`${(cuttable ? BUTTON : LABEL).replace("relative ", "")} absolute translate-x-[-50%] w-max max-w-[11vw] portrait:max-w-[30vw] text-[2.4svh] portrait:text-[1.5svh] disabled:cursor-default`}
+						style={{
+							...(portrait ? comment.phone : comment.place),
+							zIndex: 8,
+							...(gone
+								? {
+										transition:
+											"transform 900ms cubic-bezier(0.5, 0, 0.75, 0), visibility 0ms linear 900ms",
+										transform: `translateY(120svh) rotate(${i % 2 ? 14 : -14}deg)`,
+										visibility: "hidden",
+									}
+								: hang(hateUp, { delay: 500 + i * 220 })),
+						}}
+					>
+						{!gone && <Strings />}
+						{comment.text}
+					</button>
+				);
+			})}
+
+			<div className="absolute top-[8svh] portrait:top-[33svh] left-[52%] portrait:left-[27%] translate-x-[-50%] w-[16vw] portrait:w-[50vw] flex flex-col items-center gap-[2.5svh] portrait:gap-[1.5svh] z-9">
+				<p
+					key={`${locked}-${line}`}
+					aria-hidden
+					className={`${LABEL} text-[3svh] portrait:text-[1.9svh]`}
+					style={hang(talking)}
+				>
+					<Strings />
+					{speech.text}
+				</p>
+				<div className="flex flex-col items-center gap-[1.2svh] portrait:gap-[1svh]">
+					{(choices ?? ["Next ->"]).map((text, i) => {
+						const up = choices ? choicesUp : nextUp;
+						return (
+							<button
+								key={`${line}-${text}`}
+								onClick={() => (choices ? choose(text) : next())}
+								disabled={!up}
+								tabIndex={up ? undefined : -1}
+								aria-hidden={!up}
+								className={`${BUTTON} w-max max-w-full text-[2.6svh] portrait:text-[1.7svh]`}
+								style={hang(up, { delay: 350 + i * 150 })}
+							>
+								<Strings />
+								{text}
+							</button>
+						);
+					})}
 				</div>
 			</div>
 
 			<PopsicleButton
 				onClick={leave}
 				href={BACK}
-				side={portrait ? "left" : "right"}
 				style={{
-					...hang(shown && (done || locked), locked ? 600 : 0, 900, DOLL_DROP),
-					transform:
-						shown && (done || locked) ? "translateY(0)" : "translateY(100svh)",
-					...(portrait ? { left: "-5vw" } : { right: "-5vw" }),
+					...hang(closeUp, {
+						delay: 600,
+						ms: 900,
+						easing: DOLL_DROP,
+						from: "100svh",
+					}),
+					right: "-5vw",
 					bottom: "-2svh",
 					filter: "drop-shadow(12px 12px 2px #000000a0)",
-					zIndex: 8,
+					zIndex: 12,
 				}}
 			>
 				Close the door

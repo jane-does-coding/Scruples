@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
+const SETTLE_MS = 150;
+
 export default function useReaction({
 	forward,
 	reverse,
@@ -40,13 +42,13 @@ export default function useReaction({
 	const play = () => {
 		clearTimeout(timer.current);
 		setSrc(freshUrl(blobs.current.forward, forward));
-		timer.current = setTimeout(() => setSrc(pose), ms);
+		timer.current = setTimeout(() => setSrc(pose), ms + SETTLE_MS);
 	};
 
 	const playReverse = () => {
 		clearTimeout(timer.current);
 		setSrc(freshUrl(blobs.current.reverse, reverse));
-		timer.current = setTimeout(() => setSrc(null), ms);
+		timer.current = setTimeout(() => setSrc(null), ms + SETTLE_MS);
 	};
 
 	return { src, play, playReverse };

@@ -51,6 +51,8 @@ const OPENING_FRAMES = frames("opening", 12);
 const CLOSING_FRAMES_SMALL = frames("closing-800", 10);
 const OPENING_FRAMES_SMALL = frames("opening-800", 12);
 const isPhone = () => Math.min(window.innerWidth, window.innerHeight) <= 500;
+const noCurtains = () => matchMedia("(orientation: portrait)").matches;
+const FADE_MS = 450;
 const RIPPING_FRAMES = frames("ripping", 21);
 const RIPPING_FRAMES_SMALL = frames("ripping-700", 21);
 const RIP_WAIT_MAX_MS = 4000;
@@ -139,7 +141,7 @@ const INVENTORY_ARROW =
 	"relative text-[2svh] portrait:text-[1.7svh] bg-white border-[0.2svh] border-black border-dashed px-[0.8vw] portrait:px-[2vw] cursor-pointer disabled:opacity-30 disabled:cursor-default";
 
 const NOTE =
-	"fade-in fixed top-[0.5svh] right-[calc(1.3vw+max(6.5vw,72px))] portrait:top-[1.5vw] portrait:right-[22vw] z-23 max-w-[40vw] portrait:max-w-[66vw] text-[2.5svh] portrait:text-[1.8svh] text-left scribbler bg-white border-[0.3svh] border-black px-[1vw] py-[0.5svh] drop-shadow-lg drop-shadow-black/60";
+	"fade-in fixed top-[0.5svh] right-[calc(1.3vw+max(6.5vw,72px))] portrait:top-[1.5vw] portrait:right-[22vw] z-23 max-w-[40vw] portrait:max-w-[58vw] text-[2.5svh] portrait:text-[1.8svh] text-left scribbler bg-white border-[0.3svh] border-black px-[1vw] py-[0.5svh] drop-shadow-lg drop-shadow-black/60";
 
 const StageContext = createContext<StageContextValue | null>(null);
 
@@ -570,6 +572,10 @@ export default function Stage({ children }: { children: ReactNode }) {
 		setLightsDown(false);
 		sound.startMusic();
 		setAnimationStage("opening");
+		if (noCurtains()) {
+			setTimeout(() => setAnimationStage("idle"), FADE_MS);
+			return;
+		}
 		sound.whoosh(duration);
 		playFrames(
 			bitmaps.current.opening,
@@ -630,6 +636,10 @@ export default function Stage({ children }: { children: ReactNode }) {
 	};
 	const openingLoading = useRef<Promise<void> | null>(null);
 	const loadOpening = () => {
+		if (noCurtains()) {
+			if (enteredRef.current && curtainDelayDone.current) openCurtains();
+			return Promise.resolve();
+		}
 		openingLoading.current ??= decodeFrames(
 			isPhone() ? OPENING_FRAMES_SMALL : OPENING_FRAMES,
 		).then((b) => {
@@ -641,7 +651,7 @@ export default function Stage({ children }: { children: ReactNode }) {
 
 	const curtainsUp = () => {
 		curtainDelayDone.current = true;
-		if (bitmaps.current.opening.length) openCurtains();
+		if (bitmaps.current.opening.length || noCurtains()) openCurtains();
 	};
 
 	const playOpening = () => {
@@ -699,6 +709,7 @@ export default function Stage({ children }: { children: ReactNode }) {
 		const afterLoad = () => {
 			loadRipping();
 			delay = setTimeout(() => {
+				if (noCurtains()) return;
 				Promise.all([loadOpening(), loadRipping()]).then(() =>
 					decodeFrames(isPhone() ? CLOSING_FRAMES_SMALL : CLOSING_FRAMES).then(
 						(b) => (bitmaps.current.closing = b),
@@ -719,6 +730,11 @@ export default function Stage({ children }: { children: ReactNode }) {
 	}, []);
 
 	const closeCurtains = (onClosed: () => void) => {
+		if (animationStage === "idle" && noCurtains()) {
+			setAnimationStage("closing");
+			setTimeout(onClosed, FADE_MS);
+			return true;
+		}
 		const { closing, opening } = bitmaps.current;
 		if (animationStage !== "idle" || !closing.length || !opening.length) {
 			return false;
@@ -1555,7 +1571,7 @@ export default function Stage({ children }: { children: ReactNode }) {
 						])}
 						sizes="100vw"
 						fetchPriority="low"
-						className="stage-curtain w-screen h-svh top-0 left-0 portrait:w-[125vw] portrait:left-[-12.5vw] max-w-none fixed z-10 pointer-events-none scene-shadow"
+						className="stage-curtain w-screen h-svh top-0 left-0 portrait:hidden max-w-none fixed z-10 pointer-events-none scene-shadow"
 						style={{
 							visibility: animationStage === "idle" ? "visible" : "hidden",
 						}}
@@ -1573,7 +1589,7 @@ export default function Stage({ children }: { children: ReactNode }) {
 						])}
 						sizes="100vw"
 						fetchPriority="high"
-						className="w-screen h-svh top-0 left-0 portrait:w-[125vw] portrait:left-[-12.5vw] max-w-none fixed z-30"
+						className="w-screen h-svh top-0 left-0 portrait:hidden max-w-none fixed z-30"
 						alt="Closed theatre curtains"
 					/>
 				)}
@@ -1622,10 +1638,29 @@ export default function Stage({ children }: { children: ReactNode }) {
 
 				<canvas
 					ref={canvasRef}
-					className="w-screen h-svh top-0 left-0 portrait:w-[125vw] portrait:left-[-12.5vw] max-w-none fixed z-30 pointer-events-none scene-shadow"
+					className="w-screen h-svh top-0 left-0 portrait:hidden max-w-none fixed z-30 pointer-events-none scene-shadow"
 				/>
 
-				<main className="bg-white/0 border-[0.3svh] border-black/0 w-[65vw] h-[75svh] mx-auto top-[25svh] portrait:w-full portrait:h-[80svh] portrait:top-[20svh] relative">
+				<div
+					aria-hidden
+					className="hidden portrait:block fixed inset-0 z-30 bg-white"
+					style={{
+						opacity:
+							animationStage === "loading" || animationStage === "closing"
+								? 1
+								: 0,
+						pointerEvents: animationStage === "idle" ? "none" : "auto",
+						transition: `opacity ${FADE_MS}ms ease`,
+					}}
+				>
+					<img
+						src={asset("/imgs/stage/paper-bg-1280.webp")}
+						alt=""
+						className="w-full h-full object-cover opacity-60"
+					/>
+				</div>
+
+				<main className="bg-white/0 border-[0.3svh] border-black/0 w-[65vw] h-[75svh] mx-auto top-[25svh] portrait:w-full portrait:h-[90svh] portrait:top-[10svh] relative">
 					{children}
 				</main>
 

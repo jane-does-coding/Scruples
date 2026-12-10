@@ -24,8 +24,8 @@ export const usePlaytimeCounter = () => {
 };
 
 export const formatPlaytime = (seconds: number) => {
-	if (seconds < 60) return `${seconds} sec`;
+	if (seconds < 60) return `${seconds}s`;
 	const minutes = Math.floor(seconds / 60);
-	if (minutes < 60) return `${minutes} min`;
-	return `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
+	if (minutes < 60) return `${minutes}m`;
+	return `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
 };

@@ -7,7 +7,7 @@ import StatDetail, { statTitle } from "@/components/StatDetail";
 import usePortrait from "@/components/usePortrait";
 import Zhenya from "@/components/Zhenya";
 import { asset } from "@/lib/asset";
-import { useDrawings } from "@/lib/drawings";
+import { useGalleryDrawings } from "@/lib/drawings";
 import { STORY_PAGES } from "@/lib/pages";
 import * as sound from "@/lib/sound";
 
@@ -117,7 +117,7 @@ export default function Page11({ curtainsOpen }: PageProps) {
 		return () => timers.forEach(clearTimeout);
 	}, [curtainsOpen]);
 
-	const drawings = useDrawings();
+	const drawings = useGalleryDrawings();
 	const stats: Stat[] = [
 		...useStats(settled).flatMap(({ lines }) => lines),
 		[`${drawings.length}`, "drawings in the gallery", "gallery"],
@@ -223,7 +223,7 @@ export default function Page11({ curtainsOpen }: PageProps) {
 						}}
 					>
 						<div
-							className="absolute top-0 left-[68%] translate-x-[-50%] h-[68%] w-[24svh] portrait:hidden overflow-hidden test-shadow-darker"
+							className="absolute top-0 left-[calc(68%-4vw)] translate-x-[-50%] h-[68%] w-[24svh] portrait:hidden overflow-hidden test-shadow-darker"
 							style={{
 								opacity: settled ? 1 : 0,
 								translate: view ? "60vw 0" : "0 0",

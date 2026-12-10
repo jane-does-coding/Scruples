@@ -357,32 +357,6 @@ button {
 	pointer-events: none;
 }
 
-.copy-glitch {
-	animation: copy-glitch 1.6s steps(1) infinite;
-}
-
-@keyframes copy-glitch {
-	0%,
-	100% {
-		translate: 0 0;
-	}
-	8% {
-		translate: 0.4svh -0.2svh;
-	}
-	10% {
-		translate: -0.3svh 0.2svh;
-	}
-	12% {
-		translate: 0 0;
-	}
-	56% {
-		translate: -0.5svh 0;
-	}
-	58% {
-		translate: 0 0;
-	}
-}
-
 @keyframes hang-out {
 	to {
 		transform: translateY(-100svh);
@@ -443,7 +417,7 @@ button {
 	}
 }
 
-:is(a, button, [role="button"], .cursor-pointer, .dash-box).border-dashed:not(
+:is(a, button, [role="button"], .cursor-pointer, .dash-box, .ants).border-dashed:not(
 		.border-solid
 	) {
 	--bw: max(1px, round(down, 0.3svh, 1px));
@@ -483,6 +457,10 @@ button {
 			:disabled,
 			[aria-disabled="true"]
 		):hover {
+		animation-play-state: running;
+	}
+
+	:is(a, button):not(:disabled):hover .ants.border-dashed {
 		animation-play-state: running;
 	}
 }
@@ -577,7 +555,6 @@ button {
 	.walk-bob,
 	.hang-in,
 	.hang-out,
-	.copy-glitch,
 	.sway,
 	.note-pop,
 	.spot-on,
