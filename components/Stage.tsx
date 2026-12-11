@@ -18,6 +18,7 @@ import usePortrait from "@/components/usePortrait";
 import {
 	useDropSounds,
 	useStringLayering,
+	useStringsBehindCurtain,
 	useStringTug,
 } from "@/components/useStringEffects";
 import { asset, srcSet } from "@/lib/asset";
@@ -496,6 +497,7 @@ export default function Stage({ children }: { children: ReactNode }) {
 
 	useDropSounds();
 	useStringLayering();
+	useStringsBehindCurtain();
 	useStringTug();
 
 	const navOpenedBefore = useRef(false);

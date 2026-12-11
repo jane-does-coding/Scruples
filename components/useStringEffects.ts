@@ -260,3 +260,85 @@ export function useStringTug() {
 		return () => document.removeEventListener("pointerdown", onPointerDown);
 	}, []);
 }
+
+const FRONT_OF_CURTAIN = ["/in-the-spotlight"];
+const MASK_PROPS = [
+	"mask-image",
+	"mask-size",
+	"mask-position",
+	"mask-repeat",
+	"mask-composite",
+	"-webkit-mask-image",
+	"-webkit-mask-size",
+	"-webkit-mask-position",
+	"-webkit-mask-repeat",
+	"-webkit-mask-composite",
+];
+
+export function useStringsBehindCurtain() {
+	useEffect(() => {
+		const masked = new Map<HTMLElement, string>();
+		const clear = (el: HTMLElement) => {
+			MASK_PROPS.forEach((prop) => el.style.removeProperty(prop));
+			masked.delete(el);
+		};
+		const set = (el: HTMLElement, prop: string, value: string) => {
+			el.style.setProperty(prop, value);
+			el.style.setProperty(`-webkit-${prop}`, value);
+		};
+		let frame = 0;
+		const tick = () => {
+			frame = requestAnimationFrame(tick);
+			const curtain =
+				document.querySelector<HTMLImageElement>("img.stage-curtain");
+			const cs = curtain && getComputedStyle(curtain);
+			const on =
+				!!curtain &&
+				!!cs &&
+				curtain.complete &&
+				cs.display !== "none" &&
+				cs.visibility === "visible" &&
+				!FRONT_OF_CURTAIN.includes(location.pathname.replace(/\/$/, ""));
+			const strings = on
+				? [...document.querySelectorAll<HTMLElement>(STRING)]
+				: [];
+			const current = new Set(strings);
+			masked.forEach((_, el) => {
+				if (!current.has(el)) clear(el);
+			});
+			if (!on || !curtain) return;
+			const c = curtain.getBoundingClientRect();
+			const url = `url("${curtain.currentSrc || curtain.src}")`;
+			const measured = strings.map(
+				(el) =>
+					[
+						el,
+						el.getBoundingClientRect(),
+						el.offsetWidth,
+						el.offsetHeight,
+					] as const,
+			);
+			measured.forEach(([el, r, w, h]) => {
+				if (!w || !h || !r.height) return;
+				const s = r.height / h;
+				const left = r.left + r.width / 2 - (w * s) / 2;
+				const x = (c.left - left) / s;
+				const y = (c.top - r.top) / s;
+				const key = `${url}|${x.toFixed(1)}|${y.toFixed(1)}|${(c.width / s).toFixed(1)}|${(c.height / s).toFixed(1)}`;
+				if (masked.get(el) === key) return;
+				masked.set(el, key);
+				set(el, "mask-image", `linear-gradient(#000 0 0), ${url}`);
+				set(el, "mask-repeat", "no-repeat");
+				set(el, "mask-size", `100% 100%, ${c.width / s}px ${c.height / s}px`);
+				set(el, "mask-position", `0 0, ${x}px ${y}px`);
+				el.style.setProperty("mask-composite", "exclude");
+				el.style.setProperty("-webkit-mask-composite", "xor");
+			});
+		};
+		frame = requestAnimationFrame(tick);
+		return () => {
+			cancelAnimationFrame(frame);
+			[...masked.keys()].forEach(clear);
+		};
+	}, []);
+}

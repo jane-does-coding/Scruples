@@ -21,6 +21,12 @@ export const SAMPLE_DRAWINGS: Drawing[] = [
 		madeAt: 0,
 		by: "Daphne",
 	},
+	{
+		id: "sample-magic-button",
+		image: asset("/imgs/art/drawing-lilies.webp"),
+		madeAt: 0,
+		by: "The Magic Button",
+	},
 ];
 
 export const loadDrawings = (): Drawing[] => {

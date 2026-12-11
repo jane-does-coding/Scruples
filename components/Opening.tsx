@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import Strings from "@/components/Strings";
+import { asset } from "@/lib/asset";
 import { setReadable, useReadableFont } from "@/lib/font";
 
 const BOUNCE = "cubic-bezier(0.34, 1.25, 0.64, 1)";
@@ -40,7 +41,13 @@ export function PhoneCard({
 			}}
 		>
 			<Strings />
-			<img src="/no-phone.png" alt="" className="w-[7vw]" />
+			<img
+				src={asset("/no-phone.webp")}
+				alt=""
+				width={300}
+				height={310}
+				className="w-[7vw] h-auto"
+			/>
 			<h2
 				id="phones-card"
 				className="text-[5svh] portrait:text-[3.4svh] leading-tight"

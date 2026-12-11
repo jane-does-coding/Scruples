@@ -111,6 +111,7 @@ button {
 	src:
 		url("/scribbler-font/Scribbler.woff2") format("woff2"),
 		url("/scribbler-font/Scribbler.otf") format("opentype");
+	font-display: fallback;
 }
 
 .scribbler {
@@ -417,9 +418,14 @@ button {
 	}
 }
 
-:is(a, button, [role="button"], .cursor-pointer, .dash-box, .ants).border-dashed:not(
-		.border-solid
-	) {
+:is(
+		a,
+		button,
+		[role="button"],
+		.cursor-pointer,
+		.dash-box,
+		.ants
+	).border-dashed:not(.border-solid) {
 	--bw: max(1px, round(down, 0.3svh, 1px));
 	--dash: calc(var(--bw) * 5);
 	border-color: transparent;

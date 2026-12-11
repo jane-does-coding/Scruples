@@ -31,6 +31,7 @@ const ZOOM_AT_MS = CUT_AT_MS + CUT_MS + 300;
 
 const ZOOM_MS = 10000;
 const SEEN_KEY = "scruples-finale-seen";
+const SKIP_AFTER_MS = 5000;
 const ZOOM_EASE = "cubic-bezier(0.75, 0, 0.45, 1)";
 const START_HOLE = { x: 50.3, y: 56.2 };
 const END_HOLE = { x: 49.7, y: 38.7, size: 0.675 };
@@ -77,7 +78,8 @@ export default function Page11({ curtainsOpen }: PageProps) {
 	const [zoom, setZoom] = useState<"in" | "out">("in");
 	const [settled, setSettled] = useState(false);
 	const [instant, setInstant] = useState(false);
-	const [returning, setReturning] = useState(false);
+	const [canSkip, setCanSkip] = useState(false);
+	const [finished, setFinished] = useState(false);
 	const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
 	useEffect(() => {
 		let seen = false;
@@ -85,7 +87,7 @@ export default function Page11({ curtainsOpen }: PageProps) {
 			seen = localStorage.getItem(SEEN_KEY) === "1";
 		} catch {}
 		if (!seen) return;
-		const timer = setTimeout(() => setReturning(true), 0);
+		const timer = setTimeout(() => setCanSkip(true), 0);
 		return () => clearTimeout(timer);
 	}, []);
 	const skip = () => {
@@ -98,6 +100,7 @@ export default function Page11({ curtainsOpen }: PageProps) {
 		setGone(true);
 		setZoom("out");
 		setSettled(true);
+		setFinished(true);
 		sound.startMurmur();
 	};
 	const cutBlob = useRef<Blob | null>(null);
@@ -130,6 +133,8 @@ export default function Page11({ curtainsOpen }: PageProps) {
 		const at = (ms: number, then: () => void) =>
 			timers.push(setTimeout(then, ms));
 		at(0, () => setShown(true));
+		at(SKIP_AFTER_MS, () => setCanSkip(true));
+		at(ZOOM_AT_MS + ZOOM_MS, () => setFinished(true));
 		at(CUT_AT_MS, () =>
 			setCutSrc(cutBlob.current ? URL.createObjectURL(cutBlob.current) : CUT),
 		);
@@ -411,7 +416,7 @@ export default function Page11({ curtainsOpen }: PageProps) {
 			<PopsicleButton
 				onClick={skip}
 				style={{
-					...hang(returning && shown && !settled, "bottom"),
+					...hang(canSkip && shown && !finished, "bottom"),
 					right: "-5vw",
 					bottom: "-2svh",
 					filter: "drop-shadow(12px 12px 2px #000000a0)",
