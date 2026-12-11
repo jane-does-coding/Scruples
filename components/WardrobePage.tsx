@@ -32,7 +32,7 @@ const SLOT =
 	"relative w-[calc(14svh+1vw)] h-[calc(14svh+1vw)] portrait:w-[16vw] portrait:h-[16vw] flex items-center justify-center p-[1svh] bg-white border-black cursor-pointer drop-shadow-md drop-shadow-black/40 border-[0.3svh]";
 
 const DOLL =
-	"h-[103svh] absolute top-[-32svh] left-[calc(2svh+2vw)] portrait:h-[66svh] portrait:top-[-10svh] portrait:left-[-16vw] max-w-none";
+	"h-[103svh] absolute top-[-32svh] left-[calc(2svh+2vw)] portrait:h-[46svh] portrait:top-[-8svh] portrait:left-[50%] portrait:translate-x-[-50%] max-w-none";
 
 const hang = (
 	shown: boolean,
@@ -115,7 +115,7 @@ export default function WardrobePage() {
 			)}
 
 			<div
-				className={`absolute z-6 top-[1svh] ${hasHats && extras.length ? "right-[2vw]" : "right-[5vw]"} portrait:top-[37svh] portrait:right-auto portrait:left-[50%] portrait:translate-x-[-50%] flex flex-col items-center gap-[2.2svh] portrait:gap-[1.5svh]`}
+				className={`absolute z-6 top-[1svh] ${hasHats && extras.length ? "right-[2vw]" : "right-[5vw]"} portrait:top-[40svh] portrait:right-auto portrait:left-[50%] portrait:translate-x-[-50%] flex flex-col items-center gap-[2.2svh] portrait:gap-[1.5svh]`}
 			>
 				<h2
 					className={`${LABEL} text-[4svh] portrait:text-[2.8svh]`}

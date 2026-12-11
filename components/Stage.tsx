@@ -1643,6 +1643,11 @@ export default function Stage({ children }: { children: ReactNode }) {
 
 				<div
 					aria-hidden
+					className="hidden portrait:block fixed inset-x-0 top-0 h-[8svh] z-11 pointer-events-none bg-linear-to-b from-[#e0dcd9] to-transparent"
+				/>
+
+				<div
+					aria-hidden
 					className="hidden portrait:block fixed inset-0 z-30 bg-white"
 					style={{
 						opacity:

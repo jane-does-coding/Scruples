@@ -20,12 +20,12 @@ const FLIGHT: [x: number, y: number][] = [
 ];
 
 const FACTS = [
-	"The oldest known animal painting is a wild pig on a cave wall in Sulawesi, Indonesia. Someone painted it at least 45,500 years ago!",
+	"One of the oldest paintings ever found shows a wild pig and three little people, in a cave on Sulawesi, Indonesia. It's at least 51,200 years old!",
 	"Aboriginal Australian artists have been making rock art for tens of thousands of years. It's one of the longest-running art traditions on Earth.",
-	"The Benin Bronzes were cast by guilds of artists in the Kingdom of Benin, in what is now Nigeria, starting about 800 years ago.",
+	"The Benin Bronzes were cast in bronze and brass by guilds of artists in the Kingdom of Benin, in what is now Nigeria, starting about 800 years ago.",
 	"Kente cloth comes from Ghana, woven by Asante and Ewe weavers. Every pattern has its own name and meaning.",
 	"Van Gogh collected hundreds of Japanese woodblock prints, and copied some of them in paint.",
-	"Hilma af Klint, a Swedish painter, made abstract paintings in 1906 - years before the men who usually get the credit for inventing it.",
+	"Hilma af Klint, a Swedish painter, made abstract paintings in 1906 - years before Kandinsky, who usually gets the credit for inventing it.",
 ];
 
 const hang = (shown: boolean, delay = 0) => ({

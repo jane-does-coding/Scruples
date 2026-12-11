@@ -131,6 +131,7 @@ export function useStringLayering() {
 					if (
 						panel === owner ||
 						!shown.has(panel) ||
+						panel.closest("[data-scenery]") ||
 						!panel.matches(PANEL) ||
 						panel.closest("[aria-modal]") !== layer ||
 						owner.contains(panel) ||
