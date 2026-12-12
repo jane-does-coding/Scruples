@@ -1,5 +1,5 @@
 import { useStage } from "@/components/Stage";
-import { asset } from "@/lib/asset";
+import { asset, srcSet } from "@/lib/asset";
 import { BILL_IMAGES, billsFor } from "@/lib/shop";
 import usePortrait from "@/components/usePortrait";
 
@@ -27,6 +27,12 @@ export default function MoneyStick() {
 				<img
 					key={i}
 					src={src}
+					srcSet={srcSet([
+						["/imgs/shop/money-240.webp", 240],
+						["/imgs/shop/money.webp", 399],
+					])}
+					sizes="(orientation: portrait) 7.2svh, 6vw"
+					loading="lazy"
 					className="absolute bottom-0 w-[6vw] portrait:w-[7.2svh] max-w-none origin-bottom"
 					style={{
 						left: `${i * 1.5 * k}${unit}`,

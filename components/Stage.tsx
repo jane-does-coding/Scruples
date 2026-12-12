@@ -57,6 +57,8 @@ const RIPPING_FRAMES = frames("ripping", 21);
 const RIPPING_FRAMES_SMALL = frames("ripping-700", 21);
 const RIP_WAIT_MAX_MS = 4000;
 const RIPPING_FRAME_MS = 30;
+const BLANK =
+	"data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAAAAQABAAACAUwAOw==";
 const CURTAIN_DELAY_MS = 300;
 const LIGHTS_DOWN_AT_MS = 500;
 const PHONE_CARD_AT_MS = 1600;
@@ -975,8 +977,9 @@ export default function Stage({ children }: { children: ReactNode }) {
 
 				{pageNumber > 0 && ticket === "gone" && (
 					<button
-						onClick={() => setNavOpen(true)}
-						aria-label={`Page ${pageNumber} of ${PAGES.length} - open the page list`}
+						onClick={() => setNavOpen((open) => !open)}
+						aria-expanded={navOpen}
+						aria-label={`Page ${pageNumber} of ${PAGES.length} - ${navOpen ? "close" : "open"} the page list`}
 						style={controlsIn}
 						className="stage-control fade-in fixed font-semibold bottom-[0.5svh] left-[0.5vw] portrait:bottom-[1.5vw] portrait:left-[1.5vw] z-23 h-[3.5vw] min-h-11 px-[1vw] portrait:px-[3vw] text-[2.5svh] portrait:text-[1.8svh] scribbler cursor-pointer bg-white border-dashed border-[0.3svh] items-center justify-center flex drop-shadow-lg drop-shadow-black/60"
 					>
@@ -1106,6 +1109,12 @@ export default function Stage({ children }: { children: ReactNode }) {
 					{pageLoaded && (
 						<img
 							src={asset("/imgs/stage/hidden-scribble.webp")}
+							srcSet={srcSet([
+								["/imgs/stage/hidden-scribble-1200.webp", 1200],
+								["/imgs/stage/hidden-scribble.webp", 2360],
+							])}
+							sizes="100vw"
+							loading="lazy"
 							fetchPriority="low"
 							className={`${navGliding ? "nav-smooth" : "nav-bounce"} absolute bottom-[90svh] left-0 w-screen h-[8svh] max-w-none pointer-events-none`}
 							style={{
@@ -1338,6 +1347,12 @@ export default function Stage({ children }: { children: ReactNode }) {
 														<img
 															key={i}
 															src={src}
+															srcSet={srcSet([
+																["/imgs/shop/money-240.webp", 240],
+																["/imgs/shop/money.webp", 399],
+															])}
+															sizes="(orientation: portrait) 12vw, 4vw"
+															loading="lazy"
 															className="absolute top-[50%] h-[82%] w-auto max-w-none translate-x-[-50%] translate-y-[-50%] test-shadow-darker"
 															style={{
 																left: `${50 + (i - (all.length - 1) / 2) * 12}%`,
@@ -1383,6 +1398,7 @@ export default function Stage({ children }: { children: ReactNode }) {
 													>
 														<img
 															src={entry.image}
+															loading="lazy"
 															className="max-h-[90%] max-w-[90%] w-auto h-auto test-shadow-darker"
 															alt={entry.name}
 															title={entry.name}
@@ -1576,36 +1592,42 @@ export default function Stage({ children }: { children: ReactNode }) {
 				{viewing && <ArtViewer {...viewing} onClose={() => setViewing(null)} />}
 
 				{pageLoaded && (
-					<img
-						src={asset("/imgs/stage/open.webp")}
-						srcSet={srcSet([
-							["/imgs/stage/open-1200.webp", 1200],
-							["/imgs/stage/open-1600.webp", 1600],
-							["/imgs/stage/open.webp", 2360],
-						])}
-						sizes="100vw"
-						fetchPriority="low"
-						className="stage-curtain w-screen h-svh top-0 left-0 portrait:hidden max-w-none fixed z-10 pointer-events-none scene-shadow"
-						style={{
-							visibility: animationStage === "idle" ? "visible" : "hidden",
-						}}
-						alt="Open theatre curtains"
-					/>
+					<picture>
+						<source media="(orientation: portrait)" srcSet={BLANK} />
+						<img
+							src={asset("/imgs/stage/open.webp")}
+							srcSet={srcSet([
+								["/imgs/stage/open-1200.webp", 1200],
+								["/imgs/stage/open-1600.webp", 1600],
+								["/imgs/stage/open.webp", 2360],
+							])}
+							sizes="100vw"
+							fetchPriority="low"
+							className="stage-curtain w-screen h-svh top-0 left-0 portrait:hidden max-w-none fixed z-10 pointer-events-none scene-shadow"
+							style={{
+								visibility: animationStage === "idle" ? "visible" : "hidden",
+							}}
+							alt="Open theatre curtains"
+						/>
+					</picture>
 				)}
 
 				{animationStage === "loading" && (
-					<img
-						src={asset("/imgs/stage/closed.webp")}
-						srcSet={srcSet([
-							["/imgs/stage/closed-1200.webp", 1200],
-							["/imgs/stage/closed-1600.webp", 1600],
-							["/imgs/stage/closed.webp", 2360],
-						])}
-						sizes="100vw"
-						fetchPriority="high"
-						className="w-screen h-svh top-0 left-0 portrait:hidden max-w-none fixed z-30"
-						alt="Closed theatre curtains"
-					/>
+					<picture>
+						<source media="(orientation: portrait)" srcSet={BLANK} />
+						<img
+							src={asset("/imgs/stage/closed.webp")}
+							srcSet={srcSet([
+								["/imgs/stage/closed-1200.webp", 1200],
+								["/imgs/stage/closed-1600.webp", 1600],
+								["/imgs/stage/closed.webp", 2360],
+							])}
+							sizes="100vw"
+							fetchPriority="high"
+							className="w-screen h-svh top-0 left-0 portrait:hidden max-w-none fixed z-30"
+							alt="Closed theatre curtains"
+						/>
+					</picture>
 				)}
 
 				<div
