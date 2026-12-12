@@ -197,8 +197,8 @@ export default function Page10({ curtainsOpen }: PageProps) {
 	};
 
 	useEffect(() => {
-		if (closing) document.documentElement.classList.add("zoomed-out");
-	}, [closing]);
+		if (closing || inside) document.documentElement.classList.add("zoomed-out");
+	}, [closing, inside]);
 
 	useEffect(() => {
 		if (!curtainsOpen) return;
