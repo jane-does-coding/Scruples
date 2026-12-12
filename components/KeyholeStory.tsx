@@ -12,7 +12,6 @@ import useWowDoll from "@/components/useWowDoll";
 import Zhenya from "@/components/Zhenya";
 import { asset } from "@/lib/asset";
 import { loadSecrets } from "@/lib/secrets";
-import { ITEMS } from "@/lib/shop";
 import * as sound from "@/lib/sound";
 
 const DOLL_DROP = "cubic-bezier(0.34, 1.1, 0.64, 1)";
@@ -48,109 +47,50 @@ const POSTS = [
 	},
 ];
 
-type Speaker = "daphne" | "zhenya";
-type Line = { by: Speaker; text: string; choices?: string[] };
+type Line = { text: string[]; choices?: string[] };
 
-const HATE = [
-	{
-		text: "ugly lol",
-		place: { left: "71%", top: "3svh" },
-		phone: { left: "62%", top: "3svh" },
-	},
-	{
-		text: "my little brother draws better",
-		place: { left: "89%", top: "8svh" },
-		phone: { left: "82%", top: "8svh" },
-	},
-	{
-		text: "why would you even post this",
-		place: { left: "71%", top: "16svh" },
-		phone: { left: "62%", top: "14svh" },
-	},
-	{
-		text: "just use the Magic Button",
-		place: { left: "89%", top: "22svh" },
-		phone: { left: "82%", top: "19svh" },
-	},
-	{
-		text: "0 likes. embarrassing",
-		place: { left: "71%", top: "31svh" },
-		phone: { left: "62%", top: "25svh" },
-	},
-	{
-		text: "stop drawing",
-		place: { left: "88%", top: "37svh" },
-		phone: { left: "82%", top: "30svh" },
-	},
-];
-
-const KIND = [
-	"It's my first one, and I made it!",
-	"I had fun drawing it.",
-	"I'll get better every time.",
-];
+const PICKS = [
+	{ text: "They are so gorgeous!", mood: "wow" },
+	{ text: "Eww, I don't like them.", mood: "frown" },
+	{ text: "I wish I could draw like that.", mood: "frown" },
+] as const;
 
 const LINES: Line[] = [
-	{ by: "daphne", text: "Shh! You found my secret room." },
-	{ by: "daphne", text: "These are my saved posts on Insta." },
-	{ by: "zhenya", text: "Woah... They all have thousands of likes." },
+	{ text: ["Shh! You found my secret room."] },
 	{
-		by: "zhenya",
-		text: "And they're all so good. I'm just a beginner. Mine will never look like that.",
+		text: [
+			"The posts you saw are my saved posts on Instagram.",
+			"Aren't they so pretty?",
+		],
+	},
+	{ text: [], choices: PICKS.map((pick) => pick.text) },
+	{ text: ["Just remember, you can always be on the other side."] },
+	{
+		text: [
+			"Social media gives you a way to share your art,",
+			"which may face criticism.",
+		],
 	},
 	{
-		by: "daphne",
-		text: "Every artist you love was a beginner once. You're comparing your first drawing to their thousandth.",
-	},
-	{ by: "daphne", text: "Did you ever post one of yours?" },
-	{ by: "zhenya", text: "Once. This is what people said." },
-	{
-		by: "daphne",
-		text: "Strangers type things online they'd never say to your face.",
+		text: [
+			"When you share your art with everyone on social media,",
+			"you'll meet both negative and positive people.",
+		],
 	},
 	{
-		by: "zhenya",
-		text: "And now I hear them every time I pick up a pencil.",
-	},
-	{
-		by: "daphne",
-		text: "Those words say more about them than about your art. Click them to cut them loose.",
-	},
-	{
-		by: "daphne",
-		text: "There. Now - what do YOU think of your drawing?",
-		choices: KIND,
-	},
-	{ by: "zhenya", text: "" },
-	{
-		by: "daphne",
-		text: "A feed only shows someone's best drawing. Never the hundred wobbly ones before it.",
-	},
-	{
-		by: "daphne",
-		text: "And likes only count who saw it. Not how good it is, and not what it's worth.",
-	},
-	{
-		by: "daphne",
-		text: "So be the comment you wish you'd got. Click the posts to send some love!",
-	},
-	{
-		by: "daphne",
-		text: "And always say who made it. Click a post to visit the artist!",
-	},
-	{
-		by: "zhenya",
-		text: "Maybe I'll post again. Not for the likes - because I made it.",
+		text: [
+			"And remember to be the version of you on social media",
+			"that you'd like to see in your comment section.",
+		],
 	},
 ];
-const HATE_FROM = 6;
-const CUT_AT = 9;
-const KIND_AT = 10;
-const LOVE_AT = 14;
+const PICK_AT = 2;
 const LAST = LINES.length - 1;
 
-const showsPosts = (line: number) => (line >= 1 && line <= 4) || line >= 12;
-const showsDrawing = (line: number) => line >= 5 && line <= 11;
+const FEED = {
+	zhenya: { desk: "35%", phone: "30%" },
+	daphne: { desk: "61%", phone: "70%" },
+};
 
 const hang = (
 	shown: boolean,
@@ -162,7 +102,7 @@ const hang = (
 });
 
 export default function KeyholeStory() {
-	const { curtainsOpen, goTo, myDrawing } = useStage();
+	const { curtainsOpen, goTo } = useStage();
 	const portrait = usePortrait();
 	const zhenyaBlink = useBlinkingDoll();
 	const daphneBlink = useBlinkingDoll(DAPHNE);
@@ -176,9 +116,6 @@ export default function KeyholeStory() {
 	const [shown, setShown] = useState(false);
 	const [line, setLine] = useState(0);
 	const [talking, setTalking] = useState(false);
-	const [picks, setPicks] = useState<string[]>([]);
-	const [cut, setCut] = useState<number[]>([]);
-	const [loved, setLoved] = useState<number[]>([]);
 	const [leaving, setLeaving] = useState(false);
 
 	const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -202,53 +139,27 @@ export default function KeyholeStory() {
 	}, [curtainsOpen]);
 
 	const goToLine = (next: number) => {
-		const sceneChange =
-			showsPosts(next) !== showsPosts(line) ||
-			showsDrawing(next) !== showsDrawing(line);
+		const feedMoves = (next === PICK_AT) !== (line === PICK_AT);
 		setTalking(false);
 		setLine(next);
-		later(SWAP_MS + (sceneChange ? 900 : 0), () => setTalking(true));
+		later(SWAP_MS + (feedMoves ? 900 : 0), () => setTalking(true));
 		if (next === 1) later(1100, wow.playWow);
-		if (next === 3) {
-			wow.playWowReverse();
-			later(1100, frown.playFrown);
-		}
-		if (next === KIND_AT + 1) later(500, wow.playWow);
-		if (next === KIND_AT + 2) wow.playWowReverse();
-		if (next === LAST) later(SWAP_MS, wow.playWow);
+		if (next === PICK_AT) wow.playWowReverse();
+		if (next === LAST) later(SWAP_MS + 900, hehe.playHehe);
 	};
 	const next = () => {
 		if (!nextUp) return;
 		sound.click();
 		goToLine(line + 1);
 	};
-	const choose = (text: string) => {
+	const choose = (i: number) => {
 		if (!choicesUp) return;
 		sound.click();
-		setPicks((p) => [...p, text]);
+		const mood = PICKS[i].mood;
+		if (mood === "wow") wow.playWow();
+		else frown.playFrown();
+		later(1600, mood === "wow" ? wow.playWowReverse : frown.playFrownReverse);
 		goToLine(line + 1);
-	};
-	const cutLoose = (i: number) => {
-		if (line !== CUT_AT || cut.includes(i)) return;
-		sound.click();
-		const now = [...cut, i];
-		setCut(now);
-		if (now.length < HATE.length) return;
-		later(700, frown.playFrownReverse);
-		later(1100, () => goToLine(KIND_AT));
-	};
-	const love = (i: number) => {
-		if (line !== LOVE_AT || loved.includes(i)) return;
-		sound.click();
-		const now = [...loved, i];
-		setLoved(now);
-		if (now.length < POSTS.length) return;
-		later(500, () => {
-			sound.chime();
-			hehe.playHehe();
-		});
-		later(1300, () => goToLine(LOVE_AT + 1));
-		later(3800, hehe.playHeheReverse);
 	};
 	const leave = () => {
 		if (leaving) return;
@@ -262,43 +173,30 @@ export default function KeyholeStory() {
 	const current = LINES[line];
 	const choices = locked ? undefined : current.choices;
 	const choicesUp = talking && !!choices;
-	const nextUp =
-		talking &&
-		!locked &&
-		!choices &&
-		line < LAST &&
-		line !== LOVE_AT &&
-		line !== CUT_AT;
-	const hateUp = shown && !locked && line >= HATE_FROM && line <= CUT_AT;
-	const postsUp = shown && !locked && showsPosts(line);
-	const drawingUp = shown && !locked && showsDrawing(line);
-	const linksOn = line > LOVE_AT;
+	const daphneTalks = talking && !choices;
+	const nextUp = daphneTalks && !locked && line < LAST;
+	const postsUp = shown && !locked;
+	const feedSide = line === PICK_AT ? FEED.daphne : FEED.zhenya;
 	const closeUp = shown && (locked || (line === LAST && talking));
-	const speech: Line = locked
-		? {
-				by: "daphne",
-				text: "The little door is locked. Maybe there's a key somewhere...",
-			}
-		: line === KIND_AT + 1
-			? { by: "zhenya", text: picks[0] ?? "" }
-			: current;
-	const yourDrawing = myDrawing ?? ITEMS["daphne-drawing"].image;
+	const speech = locked
+		? ["The little door is locked. Maybe there's a key somewhere..."]
+		: current.text;
 
 	return (
 		<div className="h-full relative">
 			<h1 className="sr-only">Behind the keyhole</h1>
 			<p role="status" aria-live="polite" className="sr-only">
-				{talking ? speech.text : ""}
+				{daphneTalks ? speech.join(" ") : ""}
 			</p>
 
 			<Zhenya
 				src={zhenyaSrc}
-				className="h-svh absolute top-[-28svh] left-[3%] portrait:h-[40svh] portrait:top-[-9svh] portrait:left-[14%] translate-x-[-50%] max-w-none test-shadow-darker z-4"
+				className="h-svh absolute top-[-28svh] left-[7%] portrait:h-[40svh] portrait:top-[-9svh] portrait:left-[20%] translate-x-[-50%] max-w-none test-shadow-darker z-4"
 				style={hang(shown, { ms: 900, easing: DOLL_DROP })}
 				alt="Zhenya, a marionette doll on strings"
 			/>
 			<div
-				className="absolute top-[-28svh] left-[30%] h-svh portrait:h-[40svh] portrait:top-[-9svh] portrait:left-[38%] translate-x-[-50%] scale-x-[-1] z-4"
+				className="absolute top-[-28svh] left-[91%] h-svh portrait:h-[40svh] portrait:top-[-9svh] portrait:left-[80%] translate-x-[-50%] scale-x-[-1] z-4"
 				style={hang(shown && !locked, {
 					delay: 250,
 					ms: 900,
@@ -314,153 +212,94 @@ export default function KeyholeStory() {
 			</div>
 
 			<div
-				className="absolute top-[2svh] left-[77%] portrait:left-[74%] portrait:top-[3svh] translate-x-[-50%] h-[40svh] portrait:h-[22svh] z-5 test-shadow-darker"
-				style={hang(drawingUp, { delay: 300, ms: 900, easing: DOLL_DROP })}
-			>
-				<Strings inset="22%" />
-				{/* eslint-disable-next-line @next/next/no-img-element */}
-				<img
-					src={yourDrawing}
-					className="relative h-full w-auto max-w-none"
-					alt={
-						myDrawing
-							? "Zhenya's drawing, in its frame"
-							: "The drawing Daphne gave Zhenya, in its frame"
-					}
-				/>
-			</div>
-
-			<div
 				className="absolute inset-0 pointer-events-none"
 				style={hang(postsUp, { delay: 300, ms: 1000, easing: DOLL_DROP })}
 			>
-				<div className="absolute top-[-25svh] right-0 h-svh w-[43.5svh] portrait:top-[-20svh] portrait:right-[3vw] portrait:w-[21.75svh] test-shadow-darker">
-					<Strings inset="2vw" place="h-full top-0" />
-				</div>
-				<div className="absolute top-[-25svh] right-0 portrait:top-[-20svh] portrait:right-[3vw] flex flex-col marquee-up hover-pause test-shadow-darker pointer-events-auto">
-					{[0, 1].map((copy) => (
-						<div
-							key={copy}
-							className="flex flex-col gap-[4svh] pb-[4svh]"
-							aria-hidden={copy === 1}
-						>
-							{POSTS.map((post, i) => {
-								const isLoved = loved.includes(i);
-								const canLove = line === LOVE_AT && !isLoved;
-								const focusable = copy === 0 && postsUp;
-								const body = (
-									<>
-										{/* eslint-disable-next-line @next/next/no-img-element */}
-										<img
-											src={post.src}
-											className="h-[60svh] portrait:h-[30svh] w-auto max-w-none"
-											alt={`Art by ${post.by}, posted on Instagram`}
-											draggable={false}
-										/>
-										{isLoved && (
-											// eslint-disable-next-line @next/next/no-img-element
+				<div
+					className="absolute inset-y-0 translate-x-[-50%] w-[29svh] portrait:w-[16svh]"
+					style={{
+						left: portrait ? feedSide.phone : feedSide.desk,
+						transition: "left 1100ms cubic-bezier(0.65, 0, 0.35, 1)",
+					}}
+				>
+					<div className="absolute inset-x-0 top-[-25svh] h-svh portrait:top-[-69svh] test-shadow-darker">
+						<Strings inset="2vw" place="h-full top-0" />
+					</div>
+					<div className="absolute inset-x-0 top-[-25svh] h-[200svh] portrait:top-[31svh] portrait:h-[69svh] portrait:overflow-hidden portrait:[mask-image:linear-gradient(to_bottom,transparent,black_6svh)]">
+						<div className="absolute top-0 inset-x-0 flex flex-col items-center marquee-up hover-pause test-shadow-darker pointer-events-auto">
+							{[0, 1].map((copy) => (
+								<div
+									key={copy}
+									className="flex flex-col gap-[3svh] pb-[3svh] portrait:gap-[4svh] portrait:pb-[4svh]"
+									aria-hidden={copy === 1}
+								>
+									{POSTS.map((post) => (
+										<a
+											key={post.src}
+											href={post.href}
+											target="_blank"
+											rel="noopener noreferrer"
+											aria-label={`Visit ${post.by} on Instagram`}
+											tabIndex={copy === 0 && postsUp ? undefined : -1}
+											className="relative block"
+										>
+											{/* eslint-disable-next-line @next/next/no-img-element */}
 											<img
-												src={asset("/imgs/daphne/heart.webp")}
-												className="absolute right-[4%] bottom-[14%] h-[22%] w-auto max-w-none note-pop drop-shadow-md drop-shadow-black/40"
-												alt=""
+												src={post.src}
+												className="h-[40svh] portrait:h-[22svh] w-auto max-w-none"
+												alt={`Art by ${post.by}, posted on Instagram`}
+												draggable={false}
 											/>
-										)}
-									</>
-								);
-								return linksOn ? (
-									<a
-										key={post.src}
-										href={post.href}
-										target="_blank"
-										rel="noopener noreferrer"
-										aria-label={`Visit ${post.by} on Instagram`}
-										tabIndex={focusable ? undefined : -1}
-										className="relative block"
-									>
-										{body}
-									</a>
-								) : (
-									<button
-										key={post.src}
-										onClick={() => love(i)}
-										disabled={!canLove}
-										aria-label={
-											isLoved
-												? `You sent ${post.by} some love`
-												: `Send ${post.by} some love`
-										}
-										tabIndex={focusable && canLove ? undefined : -1}
-										className="relative block disabled:cursor-default"
-									>
-										{body}
-									</button>
-								);
-							})}
+										</a>
+									))}
+								</div>
+							))}
 						</div>
-					))}
+					</div>
 				</div>
 			</div>
 
-			{HATE.map((comment, i) => {
-				const gone = cut.includes(i);
-				const cuttable = line === CUT_AT && !gone;
-				return (
-					<button
-						key={comment.text}
-						onClick={() => cutLoose(i)}
-						disabled={!cuttable}
-						tabIndex={cuttable ? undefined : -1}
-						aria-label={cuttable ? `Cut loose: ${comment.text}` : comment.text}
-						aria-hidden={!hateUp || gone}
-						className={`${(cuttable ? BUTTON : LABEL).replace("relative ", "")} absolute translate-x-[-50%] w-max max-w-[11vw] portrait:max-w-[30vw] text-[2.4svh] portrait:text-[1.5svh] disabled:cursor-default`}
-						style={{
-							...(portrait ? comment.phone : comment.place),
-							zIndex: 8,
-							...(gone
-								? {
-										transition:
-											"transform 900ms cubic-bezier(0.5, 0, 0.75, 0), visibility 0ms linear 900ms",
-										transform: `translateY(120svh) rotate(${i % 2 ? 14 : -14}deg)`,
-										visibility: "hidden",
-									}
-								: hang(hateUp, { delay: 500 + i * 220 })),
-						}}
+			<div className="absolute top-[10svh] portrait:top-[34svh] left-[65%] portrait:left-[74%] translate-x-[-50%] w-[19vw] portrait:w-[44vw] flex flex-col items-center gap-[2.5svh] portrait:gap-[1.5svh] z-9">
+				{speech.map((part, i) => (
+					<p
+						key={`${locked}-${line}-${i}`}
+						aria-hidden
+						className={`${LABEL} text-[3svh] portrait:text-[1.9svh]`}
+						style={hang(daphneTalks, { delay: i * 600 })}
 					>
-						{!gone && <Strings />}
-						{comment.text}
-					</button>
-				);
-			})}
-
-			<div className="absolute top-[8svh] portrait:top-[33svh] left-[52%] portrait:left-[27%] translate-x-[-50%] w-[16vw] portrait:w-[50vw] flex flex-col items-center gap-[2.5svh] portrait:gap-[1.5svh] z-9">
-				<p
-					key={`${locked}-${line}`}
-					aria-hidden
-					className={`${LABEL} text-[3svh] portrait:text-[1.9svh]`}
-					style={hang(talking)}
+						<Strings />
+						{part}
+					</p>
+				))}
+				<button
+					key={`next-${line}`}
+					onClick={next}
+					disabled={!nextUp}
+					tabIndex={nextUp ? undefined : -1}
+					aria-hidden={!nextUp}
+					className={`${BUTTON} w-max max-w-full text-[2.6svh] portrait:text-[1.7svh]`}
+					style={hang(nextUp, { delay: 350 + (speech.length - 1) * 600 })}
 				>
 					<Strings />
-					{speech.text}
-				</p>
-				<div className="flex flex-col items-center gap-[1.2svh] portrait:gap-[1svh]">
-					{(choices ?? ["Next ->"]).map((text, i) => {
-						const up = choices ? choicesUp : nextUp;
-						return (
-							<button
-								key={`${line}-${text}`}
-								onClick={() => (choices ? choose(text) : next())}
-								disabled={!up}
-								tabIndex={up ? undefined : -1}
-								aria-hidden={!up}
-								className={`${BUTTON} w-max max-w-full text-[2.6svh] portrait:text-[1.7svh]`}
-								style={hang(up, { delay: 350 + i * 150 })}
-							>
-								<Strings />
-								{text}
-							</button>
-						);
-					})}
-				</div>
+					Next {"->"}
+				</button>
+			</div>
+
+			<div className="absolute top-[10svh] portrait:top-[34svh] left-[31%] portrait:left-[27%] translate-x-[-50%] w-[16vw] portrait:w-[46vw] flex flex-col items-center gap-[1.5svh] portrait:gap-[1svh] z-9">
+				{PICKS.map((pick, i) => (
+					<button
+						key={pick.text}
+						onClick={() => choose(i)}
+						disabled={!choicesUp}
+						tabIndex={choicesUp ? undefined : -1}
+						aria-hidden={!choicesUp}
+						className={`${BUTTON} w-max max-w-full text-[2.6svh] portrait:text-[1.7svh]`}
+						style={hang(choicesUp, { delay: 150 + i * 150 })}
+					>
+						<Strings />
+						{pick.text}
+					</button>
+				))}
 			</div>
 
 			<PopsicleButton

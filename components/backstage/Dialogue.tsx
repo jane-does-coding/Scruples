@@ -22,7 +22,7 @@ export const REPLY: Record<Choice, { who: Who; text: string }[]> = {
 		{ who: "zhenya", text: "...You're right. Nobody asked me either." },
 		{
 			who: "zhenya",
-			text: "I do care. I just didn't want it to be true.",
+			text: "If I don't care, it doesn't mean they can take my art without permission.",
 		},
 	],
 	upset: [

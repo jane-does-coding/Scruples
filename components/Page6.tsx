@@ -423,7 +423,7 @@ export default function Page6({ nextPage, curtainsOpen }: PageProps) {
 			</div>
 
 			<div
-				className={`absolute left-[41%] portrait:left-[50%] translate-x-[-50%] flex gap-[0.8svh] p-[0.8svh] z-6 bg-white border-[0.3svh] border-black border-dashed drop-shadow-md drop-shadow-black/40 test-shadow-darker`}
+				className={`absolute left-[41%] portrait:left-[50%] translate-x-[-50%] grid grid-cols-4 gap-[0.8svh] p-[0.8svh] z-6 bg-white border-[0.3svh] border-black border-dashed drop-shadow-md drop-shadow-black/40 test-shadow-darker`}
 				style={(() => {
 					const style = hang(canDraw, canDraw && stage === 1, "top");
 					return {
@@ -450,7 +450,7 @@ export default function Page6({ nextPage, curtainsOpen }: PageProps) {
 			</div>
 
 			<p
-				className={`absolute top-[8svh] left-[49%] portrait:top-[20svh] portrait:left-[50%] translate-x-[-50%] w-[30vw] portrait:w-[84vw] z-9 ${LABEL}`}
+				className={`absolute ${palette.length > COLORS.length ? "top-[5svh] portrait:top-[17svh]" : "top-[8svh] portrait:top-[20svh]"} left-[49%] portrait:left-[50%] translate-x-[-50%] w-[30vw] portrait:w-[84vw] z-9 ${LABEL}`}
 				style={hang(canDraw, canDraw && stage === 1 && !big, "top")}
 			>
 				<Strings />
@@ -472,7 +472,7 @@ export default function Page6({ nextPage, curtainsOpen }: PageProps) {
 							: big
 								? "max(65%, calc(41% + 33svh))"
 								: "65%",
-						bottom: portrait ? `calc(6svh + ${frameVh}svh + 10svh)` : "22svh",
+						bottom: portrait ? `calc(6svh + ${frameVh}svh + 15svh)` : "22svh",
 						transition: `${style.transition}, left ${GROW_MS}ms ${DOLL_DROP}, bottom ${GROW_MS}ms ${DOLL_DROP}`,
 					};
 				})()}
@@ -535,9 +535,7 @@ export default function Page6({ nextPage, curtainsOpen }: PageProps) {
 				})}
 			>
 				<Strings />
-				{skipped
-					? "That's okay! Have mine."
-					: "But did you have a good time?"}
+				{skipped ? "That's okay! Have mine." : "But did you have a good time?"}
 			</p>
 
 			<button

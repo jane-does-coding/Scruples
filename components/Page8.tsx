@@ -48,10 +48,10 @@ const LABEL = `${TEXT} border-[0.2svh]`;
 const BUTTON = `${TEXT} border-[0.3svh] border-dashed cursor-pointer disabled:cursor-default`;
 
 const COMPLAINTS = [
-	{ by: "Mia", line: "I spent 60 hours on my painting." },
-	{ by: "Theo", line: "I went to art school for four years for this." },
-	{ by: "Ana", line: "I put my whole soul into mine." },
-	{ by: "Sam", line: "And we all lost to a magic button. One click." },
+	{ by: "Marco", line: "I spent 60 hours on my painting." },
+	{ by: "Amity", line: "I went to art school for four years for this." },
+	{ by: "Marceline", line: "I put my whole soul into mine." },
+	{ by: "Pacifica", line: "And we all lost to a magic button. One click." },
 ];
 const AFTER_WINNING = "…somehow it doesn't feel like I won anything.";
 

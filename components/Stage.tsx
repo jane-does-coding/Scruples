@@ -18,7 +18,6 @@ import usePortrait from "@/components/usePortrait";
 import {
 	useDropSounds,
 	useStringLayering,
-	useStringsBehindCurtain,
 	useStringTug,
 } from "@/components/useStringEffects";
 import { asset, srcSet } from "@/lib/asset";
@@ -69,11 +68,14 @@ const ONLY_ONE: Partial<Record<ItemId, ItemId>> = {
 	"honorable-mention": "prize",
 };
 
+const RETRACE = ["/about", "/the-progress", "/gallery", "/wardrobe"];
+
 const backHref = (pathname: string) => {
 	const n = STORY_PAGES.findIndex((p) => p.href === pathname) + 1;
 	if (n) return n > 1 ? storyHref(n - 1) : null;
 	if (pathname.startsWith("/art-piece/")) return "/zhenya-likes-art";
 	if (pathname === "/behind-the-keyhole") return "/art-on-social-media";
+	if (pathname === "/wardrobe") return "/souvenir-shop";
 	return null;
 };
 
@@ -155,6 +157,14 @@ export const useStage = () => {
 export default function Stage({ children }: { children: ReactNode }) {
 	const router = useRouter();
 	const pathname = usePathname();
+	const [trail, setTrail] = useState<string[]>([]);
+	const [trailAt, setTrailAt] = useState(pathname);
+	const [retracing, setRetracing] = useState(false);
+	if (trailAt !== pathname) {
+		setTrailAt(pathname);
+		if (retracing) setRetracing(false);
+		else setTrail((t) => [...t, trailAt].slice(-30));
+	}
 
 	const [animationStage, setAnimationStage] = useState<
 		"loading" | "idle" | "closing" | "opening"
@@ -247,11 +257,9 @@ export default function Stage({ children }: { children: ReactNode }) {
 		openWardrobe();
 	};
 	const [wearing, setWearing] = useState<HatId | null>(null);
-	const [wardrobeFrom, setWardrobeFrom] = useState("/souvenir-shop");
 	const openWardrobe = () => {
 		setNavOpen(false);
 		if (pathname === "/wardrobe") return;
-		setWardrobeFrom(pathname);
 		goTo("/wardrobe");
 	};
 	const equip = (hat: HatId | null) => {
@@ -497,7 +505,6 @@ export default function Stage({ children }: { children: ReactNode }) {
 
 	useDropSounds();
 	useStringLayering();
-	useStringsBehindCurtain();
 	useStringTug();
 
 	const navOpenedBefore = useRef(false);
@@ -767,7 +774,8 @@ export default function Stage({ children }: { children: ReactNode }) {
 			goTo(href);
 		};
 
-	const back = pathname === "/wardrobe" ? wardrobeFrom : backHref(pathname);
+	const cameFrom = RETRACE.includes(pathname) ? trail.at(-1) : undefined;
+	const back = cameFrom ?? backHref(pathname);
 	const pageNumber = PAGES.findIndex((p) => p.href === pathname) + 1;
 
 	useEffect(() => {
@@ -898,6 +906,10 @@ export default function Stage({ children }: { children: ReactNode }) {
 	const goBack = () => {
 		if (!back || animationStage !== "idle") return;
 		setNavOpen(false);
+		if (cameFrom) {
+			setTrail((t) => t.slice(0, -1));
+			setRetracing(true);
+		}
 		goTo(back);
 	};
 

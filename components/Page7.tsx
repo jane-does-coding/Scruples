@@ -250,14 +250,14 @@ export default function Page7({ nextPage, curtainsOpen }: PageProps) {
 
 			<h1
 				className={`${LABEL} border-[0.2svh] top-[20svh] right-[11vw] portrait:right-[19vw] portrait:top-[4.8svh] portrait:!max-w-[36vw] portrait:!text-[1.6svh] portrait:!px-[2vw]`}
-				style={word(0, 4)}
+				style={word(0, 6)}
 			>
 				<Strings />
 				Annual Art Competition
 			</h1>
 			<p
 				className={`${LABEL} border-[0.2svh] top-[28svh] right-[11vw] portrait:right-[19vw] portrait:top-[11.4svh] portrait:!max-w-[36vw] portrait:!text-[1.6svh] portrait:!px-[2vw]`}
-				style={word(1, 3)}
+				style={word(1, 5)}
 			>
 				<Strings />
 				Get the BEST artist Award
@@ -277,7 +277,7 @@ export default function Page7({ nextPage, curtainsOpen }: PageProps) {
 				tabIndex={framed ? undefined : -1}
 				data-tug-with="sign-up-strings"
 				className={`${SIGN_UP} cursor-pointer disabled:cursor-default`}
-				style={word(2, 9)}
+				style={word(2, 4)}
 			>
 				Sign up here
 			</button>
